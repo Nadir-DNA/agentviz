@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📅 Agenda des Agents</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="agenda-style.css">
+    <style>
+        /* Menu Hamburger */
+        .hamburger-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #c4a86e, #8b6f47);
+            border: 4px solid #6d5a3a;
+            border-radius: 16px;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 6px 0 #6d5a3a, 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+        .hamburger-btn:hover { transform: translateY(-2px); }
+        .hamburger-btn:active { transform: translateY(4px); }
+        .hamburger-btn span {
+            width: 28px;
+            height: 4px;
+            background: #fff;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        .hamburger-btn.active span:first-child { transform: rotate(45deg) translate(6px, 6px); }
+        .hamburger-btn.active span:nth-child(2) { opacity: 0; }
+        .hamburger-btn.active span:last-child { transform: rotate(-45deg) translate(6px, -6px); }
+        
+        .nav-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            height: 100vh;
+            background: linear-gradient(180deg, #fffdf5, #f5f0e1);
+            border-right: 4px solid #d4c4a8;
+            box-shadow: 8px 0 30px rgba(0,0,0,0.2);
+            z-index: 999;
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            padding: 100px 24px 24px;
+        }
+        .nav-menu.active { transform: translateX(0); }
+        
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        .menu-overlay.active { opacity: 1; visibility: visible; }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            background: #fff;
+            border-radius: 20px;
+            border: 3px solid #d4c4a8;
+            box-shadow: 0 4px 0 #d4c4a8;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: #4a4a4a;
+        }
+        .nav-item:hover { transform: translateX(8px); border-color: #7bc952; }
+        .nav-item.active { background: #7bc952; color: #fff; border-color: #5da138; box-shadow: 0 4px 0 #5da138; }
+        .nav-item .icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: rgba(0,0,0,0.08); }
+        .nav-item.active .icon { background: rgba(255,255,255,0.25); }
+        .nav-item .text h3 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+        .nav-item .text span { font-size: 12px; opacity: 0.7; }
+    </style>
+  <link rel="stylesheet" href="responsive-fixes.css">
+</head>
+<body style="padding-left:100px">
+    <!-- Hamburger Menu -->
+    <button class="hamburger-btn" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-overlay" onclick="toggleMenu()"></div>
+    <nav class="nav-menu">
+        <div style="font-size:24px;font-weight:800;color:#6d5a3a;margin-bottom:8px">🏠 AgentViz</div>
+        <div style="font-size:13px;color:#777;margin-bottom:32px;font-weight:600">Votre village d'agents</div>
+        
+        <a href="hub.html" class="nav-item">
+            <div class="icon">🏠</div>
+            <div class="text"><h3>Village</h3><span>Agents en temps réel</span></div>
+        </a>
+        <a href="projects-board.html" class="nav-item">
+            <div class="icon">🎯</div>
+            <div class="text"><h3>Projets</h3><span>Gestion des tâches</span></div>
+        </a>
+        <a href="agenda-24h.html" class="nav-item active">
+            <div class="icon">📅</div>
+            <div class="text"><h3>Agenda</h3><span>Planning 24h</span></div>
+        </a>
+        <a href="village-complete.html" class="nav-item">
+            <div class="icon">📊</div>
+            <div class="text"><h3>Dashboard</h3><span>Vue détaillée</span></div>
+        </a>
+        
+        <a href="mission-control.html" class="nav-item" style="background:linear-gradient(135deg,#1a1a2e, #16213e);color:#fff;border-color:#0f3460">
+            <div class="icon">🚀</div>
+            <div class="text"><h3>Mission Control</h3><span>Monitoring temps réel</span></div>
+        </a>
+    </nav>
+    
+    <script>
+        function toggleMenu() {
+            document.querySelector('.hamburger-btn').classList.toggle('active');
+            document.querySelector('.nav-menu').classList.toggle('active');
+            document.querySelector('.menu-overlay').classList.toggle('active');
+        }
+    </script>
+
+    <div class="calendar-container" style="padding-left: 100px;">
+        <!-- Header -->
+        <header class="calendar-header">
+            <div class="calendar-title">
+                <h1>📅 Agenda des Agents</h1>
+                <span>Configuration des Crons</span>
+            </div>
+            
+            <div class="date-nav">
+                <button id="prevDay">◀</button>
+                <span class="current-date" id="currentDate">Lundi 20 Février 2026</span>
+                <button id="nextDay">▶</button>
+            </div>
+            
+            <div class="view-toggle">
+                <button class="view-btn active" data-view="day">Jour</button>
+                <button class="view-btn" data-view="week">Semaine</button>
+            </div>
+        </header>
+
+        <div class="calendar-main">
+            <!-- Sidebar -->
+            <aside class="calendar-sidebar">
+                <div class="mini-calendar">
+                    <h3>📆 Février 2026</h3>
+                    <div class="mini-calendar-grid" id="miniCalendar">
+                        <!-- JS generated -->
+                    </div>
+                </div>
+
+                <div class="project-list">
+                    <h3>🎯 Projets</h3>
+                    <div id="projectList">
+                        <!-- JS generated -->
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background:var(--builder)"></div>
+                        <span>Builder</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background:var(--neo)"></div>
+                        <span>Neo</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background:var(--hunter)"></div>
+                        <span>Hunter</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background:var(--madmen)"></div>
+                        <span>Madmen</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Timeline -->
+            <main class="timeline-container">
+                <div class="timeline-header">
+                    <div class="agent-label">Heure</div>
+                    <div class="time-header-cell">👷 Builder</div>
+                    <div class="time-header-cell">🛠️ Neo</div>
+                    <div class="time-header-cell">🎯 Hunter</div>
+                    <div class="time-header-cell">📢 Madmen</div>
+                    <div class="time-header-cell">🔮 Manager</div>
+                </div>
+
+                <div class="timeline-body" id="timelineBody">
+                    <div class="time-indicator" id="timeIndicator"></div>
+                    <!-- Hours generated by JS -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <button class="add-cron-btn" id="addCronBtn">+</button>
+
+    <!-- Modal for new cron -->
+    <div class="modal-overlay" id="modalOverlay" style="display:none">
+        <div class="modal">
+            <h2>➕ Nouveau Cron Job</h2>
+            
+            <div class="form-group">
+                <label>Agent</label>
+                <select id="cronAgent">
+                    <option value="builder">👷 Builder</option>
+                    <option value="neo">🛠️ Neo</option>
+                    <option value="hunter">🎯 Hunter</option>
+                    <option value="madmen">📢 Madmen</option>
+                    <option value="main">🔮 Manager</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Nom de la tâche</label>
+                <input type="text" id="cronName" placeholder="ex: Review Code">
+            </div>
+
+            <div class="form-group">
+                <label>Heure</label>
+                <input type="time" id="cronTime" value="09:00">
+            </div>
+
+            <div class="form-group">
+                <label>Récurrence</label>
+                <select id="cronRecurrence">
+                    <option value="once">Une fois</option>
+                    <option value="hourly">Toutes les heures</option>
+                    <option value="30min">Toutes les 30 min</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-secondary" id="cancelBtn">Annuler</button>
+                <button class="btn btn-primary" id="saveBtn">✨ Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        const AGENT_COLORS = {
+            builder: '#5eb3ff',
+            neo: '#ff8c5a',
+            hunter: '#a85fd6',
+            madmen: '#ffd93d',
+            main: '#6bcf7f'
+        };
+
+        const AGENT_ICONS = {
+            builder: '👷',
+            neo: '🛠️',
+            hunter: '🎯',
+            madmen: '📢',
+            main: '🔮'
+        };
+
+        let crons = [
+            { id: 1, agent: 'builder', name: 'Review Code', hour: 8, minute: 30, recurrence: '30min', color: '#5eb3ff' },
+            { id: 2, agent: 'neo', name: 'API Check', hour: 9, minute: 0, recurrence: 'hourly', color: '#ff8c5a' },
+            { id: 3, agent: 'neo', name: 'DB Backup', hour: 14, minute: 0, recurrence: 'once', color: '#ff8c5a' },
+            { id: 4, agent: 'hunter', name: 'Prospection', hour: 10, minute: 0, recurrence: 'hourly', color: '#a85fd6' },
+            { id: 5, agent: 'builder', name: 'Fix Amens', hour: 16, minute: 0, recurrence: '30min', color: '#5eb3ff' },
+            { id: 6, agent: 'madmen', name: 'Post LinkedIn', hour: 11, minute: 0, recurrence: '30min', color: '#ffd93d' },
+            { id: 7, agent: 'main', name: 'Coordination', hour: 15, minute: 30, recurrence: 'once', color: '#6bcf7f' }
+        ];
+
+        let selectedDate = new Date();
+        let draggedCron = null;
+
+        // Projects
+        const projects = [
+            { id: 'agentviz', name: 'AgentViz', icon: '🏠', color: '#7bc952', taskCount: 12 },
+            { id: 'amens', name: 'Amens', icon: '📊', color: '#ff8c5a', taskCount: 8 },
+            { id: 'sitevitrine', name: 'Site Vitrine', icon: '🌐', color: '#5eb3ff', taskCount: 5 }
+        ];
+
+        // Utils
+        function pad(n) { return n < 10 ? '0' + n : n; }
+        
+        function formatDate(date) {
+            const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+            const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+            return `${days[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        }
+
+        // Mini calendar
+        function renderMiniCalendar() {
+            const grid = document.getElementById('miniCalendar');
+            const days = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+            
+            let html = days.map(d => `<div class="day-label">${d}</div>`).join('');
+            
+            const today = new Date();
+            const year = selectedDate.getFullYear();
+            const month = selectedDate.getMonth();
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div class="day-cell"></div>';
+            }
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                const isSelected = day === selectedDate.getDate();
+                
+                html += `
+                    <div class="day-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}"
+                         onclick="selectDate(${day})">
+                        ${day}
+                    </div>
+                `;
+            }
+            
+            grid.innerHTML = html;
+        }
+
+        function selectDate(day) {
+            selectedDate.setDate(day);
+            document.getElementById('currentDate').textContent = formatDate(selectedDate);
+            renderMiniCalendar();
+            renderTimeline();
+        }
+
+        // Projects
+        function renderProjects() {
+            const list = document.getElementById('projectList');
+            list.innerHTML = projects.map(p => `
+                <div class="project-item" data-project="${p.id}">
+                    <div class="project-icon" style="border-color:${p.color}">${p.icon}</div>
+                    <div class="project-info">
+                        <h4>${p.name}</h4>
+                        <span>${p.taskCount} tâches</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Timeline
+        function renderTimeline() {
+            const body = document.getElementById('timelineBody');
+            let html = '';
+            
+            for (let hour = 0; hour < 24; hour++) {
+                html += `
+                    <div class="timeline-row" data-hour="${hour}">
+                        <div class="hour-label">${pad(hour)}:00</div>
+                        <div class="hour-slots">
+                            ${['builder', 'neo', 'hunter', 'madmen', 'main'].map(agent => `
+                                <div class="hour-slot time-slot" onclick="slotClicked(this)" 
+                                     data-hour="${hour}" 
+                                     data-agent="${agent}"
+                                     ondragover="handleDragOver(event)"
+                                     ondrop="handleDrop(event)"
+                                     onclick="showQuickAdd(event, '${agent}', ${hour})"></div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            body.innerHTML = html;
+            renderCrons();
+            updateTimeIndicator();
+        }
+
+        function renderCrons() {
+            crons.forEach(cron => {
+                const slot = document.querySelector(`.hour-slot[data-hour="${cron.hour}"][data-agent="${cron.agent}"]`);
+                if (!slot) return;
+                
+                const endHour = cron.hour + (cron.minute + 30 >= 60 ? 1 : 0);
+                const endMinute = (cron.minute + 30) % 60;
+                
+                const job = document.createElement('div');
+                job.className = 'cron-job';
+                job.draggable = true;
+                job.style.background = `linear-gradient(145deg, ${cron.color}, ${cron.color}dd)`;
+                job.dataset.cronId = cron.id;
+                job.innerHTML = `
+                    <div class="job-icon">${AGENT_ICONS[cron.agent]}</div>
+                    <div class="job-name">${cron.name}</div>
+                    <div class="job-time">${pad(cron.hour)}:${pad(cron.minute)} — ${pad(endHour)}:${pad(endMinute)}</div>
+                `;
+                
+                job.addEventListener('dragstart', handleDragStart);
+                job.addEventListener('dragend', handleDragEnd);
+                job.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    editCron(cron.id);
+                });
+                
+                slot.appendChild(job);
+            });
+        }
+
+        // Drag & Drop
+        function handleDragStart(e) {
+            draggedCron = parseInt(e.target.dataset.cronId);
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            document.querySelectorAll('.hour-slot').forEach(s => s.classList.remove('drag-over'));
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.target.classList.add('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+            
+            if (!draggedCron) return;
+            
+            const hour = parseInt(e.target.dataset.hour);
+            const agent = e.target.dataset.agent;
+            
+            const cron = crons.find(c => c.id === draggedCron);
+            if (cron) {
+                cron.hour = hour;
+                cron.agent = agent;
+                cron.color = AGENT_COLORS[agent];
+                renderTimeline();
+            }
+            
+            draggedCron = null;
+        }
+
+        // Time indicator
+        function updateTimeIndicator() {
+            const now = new Date();
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            const percent = (hour + minute / 60) / 24 * 100;
+            
+            const indicator = document.getElementById('timeIndicator');
+            indicator.style.top = `${percent}%`;
+        }
+
+        // Modal
+        document.getElementById('addCronBtn').addEventListener('click', () => {
+            document.getElementById('modalOverlay').style.display = 'flex';
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', closeModal);
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+
+        document.getElementById('saveBtn').addEventListener('click', () => {
+            const agent = document.getElementById('cronAgent').value;
+            const name = document.getElementById('cronName').value || 'Tâche sans nom';
+            const time = document.getElementById('cronTime').value;
+            const recurrence = document.getElementById('cronRecurrence').value;
+            
+            const [hour, minute] = time.split(':').map(Number);
+            
+            crons.push({
+                id: Date.now(),
+                agent,
+                name,
+                hour,
+                minute,
+                recurrence,
+                color: AGENT_COLORS[agent]
+            });
+            
+            closeModal();
+            renderTimeline();
+        });
+
+        // Quick add on click
+        function showQuickAdd(e, agent, hour) {
+            if (e.target.classList.contains('cron-job')) return;
+            
+            document.getElementById('cronAgent').value = agent;
+            document.getElementById('cronTime').value = `${pad(hour)}:00`;
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        function editCron(id) {
+            const cron = crons.find(c => c.id === id);
+            if (!cron) return;
+            
+            document.getElementById('cronAgent').value = cron.agent;
+            document.getElementById('cronName').value = cron.name;
+            document.getElementById('cronTime').value = `${pad(cron.hour)}:${pad(cron.minute)}`;
+            document.getElementById('cronRecurrence').value = cron.recurrence;
+            document.getElementById('modalOverlay').style.display = 'flex';
+            
+            // Remove old cron
+            crons = crons.filter(c => c.id !== id);
+        }
+
+        // Navigation
+        document.getElementById('prevDay').addEventListener('click', () => {
+            selectedDate.setDate(selectedDate.getDate() - 1);
+            document.getElementById('currentDate').textContent = formatDate(selectedDate);
+            renderMiniCalendar();
+        });
+
+        document.getElementById('nextDay').addEventListener('click', () => {
+            selectedDate.setDate(selectedDate.getDate() + 1);
+            document.getElementById('currentDate').textContent = formatDate(selectedDate);
+            renderMiniCalendar();
+        });
+
+        // View toggle
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // Init
+        renderMiniCalendar();
+        renderProjects();
+        renderTimeline();
+        setInterval(updateTimeIndicator, 60000);
+
+        // Expose functions
+        window.selectDate = selectDate;
+        window.showQuickAdd = showQuickAdd;
+        window.handleDragOver = handleDragOver;
+        window.handleDrop = handleDrop;
+    </script>
+
+    <script>
+        function addEventPrompt(slot) {
+            const hour = slot.getAttribute('data-hour') || '09:00';
+            const task = prompt('Nouvelle tâche pour ' + hour + ' ?');
+            if (task) {
+                console.log('Ajouté:', hour, task);
+                // Ici on pourrait ajouter un cron visuel
+            }
+        }
+    </script>
+
+    <!-- Calendar Navigation -->
+    <div style="position:fixed;bottom:20px;right:20px;display:flex;gap:12px;z-index:1000;background:rgba(255,255,255,0.95);padding:12px;border-radius:16px;border:3px solid #d4c4a8;box-shadow:0 8px 24px rgba(0,0,0,0.15)">
+        <button class="calendar-nav-prev" style="width:56px;height:56px;background:linear-gradient(145deg,#c4a86e,#8b6f47);border:4px solid #6d5a3a;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 0 #6d5a3a;transition:all 0.2s" onclick="changeDay(-1)">←</button>
+        <button class="calendar-nav-today" style="padding:0 24px;height:56px;background:linear-gradient(145deg,#c4a86e,#8b6f47);border:4px solid #6d5a3a;border-radius:16px;cursor:pointer;font-weight:700;font-size:16px;font-family:'Nunito',sans-serif;box-shadow:0 4px 0 #6d5a3a;transition:all 0.2s;color:#fff" onclick="goToToday()">Aujourd'hui</button>
+        <button class="calendar-nav-next" style="width:56px;height:56px;background:linear-gradient(145deg,#c4a86e,#8b6f47);border:4px solid #6d5a3a;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 0 #6d5a3a;transition:all 0.2s" onclick="changeDay(1)">→</button>
+    </div>
+    
+    <script>
+        let currentViewDate = new Date();
+        
+        function changeDay(delta) {
+            currentViewDate.setDate(currentViewDate.getDate() + delta);
+            updateDateDisplay();
+        }
+        
+        function goToToday() {
+            currentViewDate = new Date();
+            updateDateDisplay();
+        }
+        
+        function updateDateDisplay() {
+            const dateStr = currentViewDate.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+            const header = document.querySelector('.calendar-header h2');
+            if (header) header.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        }
+    </script>
+</body>
+</html>
