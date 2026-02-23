@@ -93,8 +93,13 @@ docker-compose down
 ## Project Structure
 
 ```
-├── api/           # FastAPI backend
-├── core/          # Core logic (models, components, systems)
+├── api/           # FastAPI backend (legacy)
+├── backend-w8/    # Express.js + PostgreSQL backend (W8)
+│   ├── src/       # Controllers, models, routes, services
+│   ├── tests/     # Jest test suite
+│   ├── Dockerfile # Multi-stage Docker build
+│   └── docker-compose.yml  # Full stack setup
+├── core/          # Core logic (Python models, components)
 │   ├── components/   # Agent components (movement, task, gamification)
 │   ├── models/       # Agent models and data structures
 │   └── systems/      # Agent manager system
@@ -104,6 +109,32 @@ docker-compose down
 ├── tests/         # Pytest suite
 ├── docker-compose.yml  # Docker configuration
 └── Makefile       # Development commands
+```
+
+## Backend W8 (New - Express + PostgreSQL)
+
+The new backend (W8) uses Express.js with PostgreSQL instead of FastAPI.
+
+### Quick Start W8
+
+```bash
+cd backend-w8
+npm install
+npm run dev
+```
+
+### Docker W8
+
+```bash
+# From project root
+docker-compose up -d
+
+# Only W8 backend + database
+docker-compose up -d postgres backend
+
+# Build and run
+docker-compose build backend
+docker-compose up backend
 ```
 
 ## API Endpoints
