@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-02-20T13:06:34.298512",
+  "results": [
+    {
+      "test": "Backend",
+      "status": "PASS",
+      "message": "Backend running"
+    },
+    {
+      "test": "Agents API",
+      "status": "PASS",
+      "message": "5 agents OK"
+    },
+    {
+      "test": "Files exist",
+      "status": "PASS",
+      "message": "9 files OK"
+    },
+    {
+      "test": "WebSocket lib",
+      "status": "PASS",
+      "message": "WebSocket lib installed"
+    },
+    {
+      "test": "Navigation",
+      "status": "PASS",
+      "message": "3 pages linked"
+    }
+  ],
+  "summary": "5/5"
+}

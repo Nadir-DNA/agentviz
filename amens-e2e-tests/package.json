@@ -1,0 +1,25 @@
+{
+  "name": "amens-e2e-tests",
+  "version": "1.0.0",
+  "description": "Tests E2E pour AMENS - Cahier de test PRO",
+  "scripts": {
+    "test": "playwright test",
+    "test:partie1": "playwright test tests/partie1-auth-dashboard.spec.js",
+    "test:partie2": "playwright test tests/partie2-profil-agenda.spec.js",
+    "test:partie3": "playwright test tests/partie3-rdv-crm.spec.js",
+    "test:partie4": "playwright test tests/partie4-paiement-stats.spec.js",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report reports/html-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.41.0"
+  },
+  "keywords": [
+    "playwright",
+    "e2e",
+    "testing",
+    "amens"
+  ],
+  "author": "QA Team",
+  "license": "ISC"
+}

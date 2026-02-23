@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Projets</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="projects-style.css">
+    <style>
+        .hamburger-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #c4a86e, #8b6f47);
+            border: 4px solid #6d5a3a;
+            border-radius: 16px;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 6px 0 #6d5a3a, 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+        .hamburger-btn:hover { transform: translateY(-2px); }
+        .hamburger-btn:active { transform: translateY(4px); }
+        .hamburger-btn span {
+            width: 28px;
+            height: 4px;
+            background: #fff;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        .hamburger-btn.active span:first-child { transform: rotate(45deg) translate(6px, 6px); }
+        .hamburger-btn.active span:nth-child(2) { opacity: 0; }
+        .hamburger-btn.active span:last-child { transform: rotate(-45deg) translate(6px, -6px); }
+        
+        .nav-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            height: 100vh;
+            background: linear-gradient(180deg, #fffdf5, #f5f0e1);
+            border-right: 4px solid #d4c4a8;
+            box-shadow: 8px 0 30px rgba(0,0,0,0.2);
+            z-index: 999;
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            padding: 100px 24px 24px;
+        }
+        .nav-menu.active { transform: translateX(0); }
+        
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        .menu-overlay.active { opacity: 1; visibility: visible; }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            background: #fff;
+            border-radius: 20px;
+            border: 3px solid #d4c4a8;
+            box-shadow: 0 4px 0 #d4c4a8;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: #4a4a4a;
+        }
+        .nav-item:hover { transform: translateX(8px); border-color: #7bc952; }
+        .nav-item.active { background: #7bc952; color: #fff; border-color: #5da138; box-shadow: 0 4px 0 #5da138; }
+        .nav-item .icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: rgba(0,0,0,0.08); }
+        .nav-item.active .icon { background: rgba(255,255,255,0.25); }
+        .nav-item .text h3 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+        .nav-item .text span { font-size: 12px; opacity: 0.7; }
+    </style>
+  <link rel="stylesheet" href="responsive-fixes.css">
+</head>
+<body style="padding-left:100px">
+    <!-- Hamburger Menu -->
+    <button class="hamburger-btn" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="menu-overlay" onclick="toggleMenu()"></div>
+    <nav class="nav-menu">
+        <div style="font-size:24px;font-weight:800;color:#6d5a3a;margin-bottom:8px">🏠 AgentViz</div>
+        <div style="font-size:13px;color:#777;margin-bottom:32px;font-weight:600">Votre village d'agents</div>
+        
+        <a href="hub.html" class="nav-item">
+            <div class="icon">🏠</div>
+            <div class="text"><h3>Village</h3><span>Agents en temps réel</span></div>
+        </a>
+        <a href="projects-board.html" class="nav-item active">
+            <div class="icon">🎯</div>
+            <div class="text"><h3>Projets</h3><span>Gestion des tâches</span></div>
+        </a>
+        <a href="agenda-24h.html" class="nav-item">
+            <div class="icon">📅</div>
+            <div class="text"><h3>Agenda</h3><span>Planning 24h</span></div>
+        </a>
+        <a href="village-complete.html" class="nav-item">
+            <div class="icon">📊</div>
+            <div class="text"><h3>Dashboard</h3><span>Vue détaillée</span></div>
+        </a>
+        
+        <a href="mission-control.html" class="nav-item" style="background:linear-gradient(135deg,#1a1a2e, #16213e);color:#fff;border-color:#0f3460">
+            <div class="icon">🚀</div>
+            <div class="text"><h3>Mission Control</h3><span>Monitoring temps réel</span></div>
+        </a>
+    </nav>
+    
+    <script>
+        function toggleMenu() {
+            document.querySelector('.hamburger-btn').classList.toggle('active');
+            document.querySelector('.nav-menu').classList.toggle('active');
+            document.querySelector('.menu-overlay').classList.toggle('active');
+        }
+    </script>
+
+    <div class="projects-container" style="padding-left: 100px;">
+        <!-- Header -->
+        <header class="projects-header">
+            <div>
+                <h1>
+                    🎯 Projets
+                    <span id="projectSubtitle">Vue Kanban</span>
+                </h1>
+            </div>
+            
+            <div class="header-stats">
+                <div class="stat-pill">
+                    <span class="number" id="totalTasks">0</span>
+                    <span class="label">Tâches</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="number" id="completedTasks">0%</span>
+                    <span class="label">Complété</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Project Tabs -->
+        <div class="project-tabs" id="projectTabs">
+            <!-- JS generated -->
+        </div>
+
+        <!-- Kanban Board -->
+        <div class="kanban-board" id="kanbanBoard">
+            <!-- À faire -->
+            <div class="kanban-column" data-status="todo">
+                <div class="column-header">
+                    <div class="column-title">
+                        <div class="column-icon todo">📝</div>
+                        <div>
+                            <h3>À faire</h3>
+                            <span>Backlog</span>
+                        </div>
+                    </div>
+                    <div class="task-count" id="todoCount">0</div>
+                </div>
+                <div class="column-body" id="todoColumn">
+                    <!-- Tasks -->
+                </div>
+                
+                <div style="padding: 0 16px 16px">
+                    <button class="add-task-btn" onclick="openTaskModal('todo')">
+                        ➕ Nouvelle tâche
+                    </button>
+                </div>
+            </div>
+
+            <!-- En cours -->
+            <div class="kanban-column" data-status="progress">
+                <div class="column-header">
+                    <div class="column-title">
+                        <div class="column-icon progress-icon">⚡</div>
+                        <div>
+                            <h3>En cours</h3>
+                            <span>Active</span>
+                        </div>
+                    </div>
+                    <div class="task-count" id="progressCount">0</div>
+                </div>
+                <div class="column-body" id="progressColumn">
+                    <!-- Tasks -->
+                </div>
+            </div>
+
+            <!-- Review -->
+            <div class="kanban-column" data-status="review">
+                <div class="column-header">
+                    <div class="column-title">
+                        <div class="column-icon review-icon">👀</div>
+                        <div>
+                            <h3>Review</h3>
+                            <span>À vérifier</span>
+                        </div>
+                    </div>
+                    <div class="task-count" id="reviewCount">0</div>
+                </div>
+                <div class="column-body" id="reviewColumn">
+                    <!-- Tasks -->
+                </div>
+            </div>
+
+            <!-- Terminé -->
+            <div class="kanban-column" data-status="done">
+                <div class="column-header">
+                    <div class="column-title">
+                        <div class="column-icon done-icon">✅</div>
+                        <div>
+                            <h3>Terminé</h3>
+                            <span>Complété</span>
+                        </div>
+                    </div>
+                    <div class="task-count" id="doneCount">0</div>
+                </div>
+                <div class="column-body" id="doneColumn">
+                    <!-- Tasks -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Overview -->
+        <div class="progress-overview">
+            <h3>📊 Avancement par Agent</h3>
+            <div class="progress-bars" id="progressBars">
+                <!-- JS generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Feed -->
+    <div class="activity-feed">
+        <h4>🔔 Activité récente</h4>
+        <div id="activityList">
+            <!-- JS generated -->
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="task-modal-overlay" id="taskModal">
+        <div class="task-modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">✨ Nouvelle Tâche</h2>
+                <button class="close-btn" onclick="closeTaskModal()">×</button>
+            </div>
+            
+            <div class="form-group">
+                <label>Nom de la tâche</label>
+                <input type="text" id="taskName" placeholder="ex: Implémenter authentification">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Priorité</label>
+                    <select id="taskPriority">
+                        <option value="p0">🔴 P0 — Urgent</option>
+                        <option value="p1">🟠 P1 — Important</option>
+                        <option value="p2">🟢 P2 — Normal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Assignée à</label>
+                    <select id="taskAssignee">
+                        <option value="builder">👷 Builder</option>
+                        <option value="neo">🛠️ Neo</option>
+                        <option value="hunter">🎯 Hunter</option>
+                        <option value="madmen">📢 Madmen</option>
+                        <option value="main">🔮 Manager</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="taskType">
+                        <option value="frontend">💻 Frontend</option>
+                        <option value="backend">⚙️ Backend</option>
+                        <option value="design">🎨 Design</option>
+                        <option value="marketing">📱 Marketing</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Progression</label>
+                    <input type="range" id="taskProgress" min="0" max="100" value="0">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Date butoir</label>
+                <input type="date" id="taskDue" value="2026-02-25">
+            </div>
+            
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeTaskModal()">Annuler</button>
+                <button class="btn btn-primary" onclick="saveTask()">✨ Créer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const projects = [
+            { id: 'agentviz', name: 'AgentViz', icon: '🏠', color: '#7bc952', tasks: 12 },
+            { id: 'amens', name: 'Amens', icon: '📊', color: '#ff8c5a', tasks: 8 },
+            { id: 'sitevitrine', name: 'Site Vitrine', icon: '🌐', color: '#5eb3ff', tasks: 5 }
+        ];
+
+        let currentProject = 'agentviz';
+        let editingTask = null;
+
+        const tasks = [
+            { id: 1, project: 'agentviz', title: 'Refactor architecture', status: 'done', priority: 'p2', assignee: 'neo', type: 'backend', progress: 100, due: '2026-02-18' },
+            { id: 2, project: 'agentviz', title: 'Design UI cozy AC', status: 'done', priority: 'p2', assignee: 'madmen', type: 'design', progress: 100, due: '2026-02-19' },
+            { id: 3, project: 'agentviz', title: 'Implémenter Kanban', status: 'progress', priority: 'p0', assignee: 'builder', type: 'frontend', progress: 75, due: '2026-02-21' },
+            { id: 4, project: 'agentviz', title: 'API WebSocket temps réel', status: 'progress', priority: 'p1', assignee: 'neo', type: 'backend', progress: 60, due: '2026-02-22' },
+            { id: 5, project: 'agentviz', title: 'Tests E2E', status: 'todo', priority: 'p1', assignee: 'builder', type: 'frontend', progress: 0, due: '2026-02-23' },
+            { id: 6, project: 'agentviz', title: 'Documentation API', status: 'review', priority: 'p2', assignee: 'neo', type: 'backend', progress: 90, due: '2026-02-21' },
+            { id: 7, project: 'agentviz', title: 'Analytics dashboard', status: 'todo', priority: 'p0', assignee: 'builder', type: 'frontend', progress: 0, due: '2026-02-24' },
+            { id: 8, project: 'agentviz', title: 'Campagne marketing', status: 'todo', priority: 'p2', assignee: 'madmen', type: 'marketing', progress: 0, due: '2026-02-25' },
+            
+            { id: 9, project: 'amens', title: 'Setup base de données', status: 'done', priority: 'p1', assignee: 'neo', type: 'backend', progress: 100, due: '2026-02-15' },
+            { id: 10, project: 'amens', title: 'Formulaire inscription', status: 'progress', priority: 'p0', assignee: 'builder', type: 'frontend', progress: 45, due: '2026-02-22' },
+            { id: 11, project: 'amens', title: 'Tests utilisateurs', status: 'todo', priority: 'p1', assignee: 'hunter', type: 'marketing', progress: 0, due: '2026-02-26' },
+            
+            { id: 12, project: 'sitevitrine', title: 'Maquette homepage', status: 'done', priority: 'p0', assignee: 'madmen', type: 'design', progress: 100, due: '2026-02-14' },
+            { id: 13, project: 'sitevitrine', title: 'Responsive mobile', status: 'progress', priority: 'p2', assignee: 'builder', type: 'frontend', progress: 30, due: '2026-02-23' }
+        ];
+
+        const activities = [
+            { icon: '👷', agent: 'Builder', action: 'a terminé Refactor', time: '10 min' },
+            { icon: '🛠️', agent: 'Neo', action: 'a pushé API', time: '25 min' },
+            { icon: '🎯', agent: 'Hunter', action: 'a trouvé 5 leads', time: '1h' }
+        ];
+
+        const AGENT_COLORS = {
+            builder: '#5eb3ff',
+            neo: '#ff8c5a',
+            hunter: '#a85fd6',
+            madmen: '#ffd93d',
+            main: '#6bcf7f'
+        };
+
+        const AGENT_ICONS = {
+            builder: '👷',
+            neo: '🛠️',
+            hunter: '🎯',
+            madmen: '📢',
+            main: '🔮'
+        };
+
+        const TAG_COLORS = {
+            frontend: { bg: '#e3f2fd', color: '#1976d2' },
+            backend: { bg: '#fce4ec', color: '#c2185b' },
+            design: { bg: '#f3e5f5', color: '#7b1fa2' },
+            marketing: { bg: '#fff8e1', color: '#f57c00' }
+        };
+
+        // Render
+        function renderProjectTabs() {
+            const tabs = document.getElementById('projectTabs');
+            tabs.innerHTML = projects.map(p => `
+                <button class="tab-btn ${p.id === currentProject ? 'active' : ''}"
+                        onclick="selectProject('${p.id}')"
+                        style="${p.id === currentProject ? '--active-color:' + p.color : ''}">
+                    <span class="icon">${p.icon}</span>
+                    ${p.name}
+                </button>
+            `).join('');
+        }
+
+        function renderTasks() {
+            const projectTasks = tasks.filter(t => t.project === currentProject);
+            const columns = { todo: [], progress: [], review: [], done: [] };
+            
+            projectTasks.forEach(task => {
+                if (columns[task.status]) columns[task.status].push(task);
+            });
+
+            Object.keys(columns).forEach(status => {
+                const column = document.getElementById(status + 'Column');
+                document.getElementById(status + 'Count').textContent = columns[status].length;
+                
+                column.innerHTML = columns[status].map(task => `
+                    <div class="task-card" draggable="true"
+                         data-task-id="${task.id}"
+                         ondragstart="handleDragStart(event, ${task.id})"
+                         ondragend="handleDragEnd(event)"
+                         onclick="editTask(${task.id})">
+                        
+                        <div class="task-priority ${task.priority}"></div>
+                        
+                        <div class="task-header">
+                            <div>
+                                <div class="task-title">${task.title}</div>
+                                <div class="task-meta">
+                                    <span class="task-tag ${task.type}">${task.type}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="task-assignee">
+                                ${AGENT_ICONS[task.assignee]}
+                            </div>
+                        </div>
+                        
+                        ${task.status === 'progress' ? `
+                            <div class="task-progress">
+                                <div class="task-progress-bar">
+                                    <div class="task-progress-fill" style="width:${task.progress}%; background:var(--${task.assignee})"></div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="task-due ${getDueClass(task.due)}">
+                            📅 ${new Date(task.due).toLocaleDateString('fr-FR', {day:'numeric', month:'short'})}
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Add drag listeners
+                column.addEventListener('dragover', handleDragOver);
+                column.addEventListener('drop', handleDrop);
+                column.addEventListener('dragleave', handleDragLeave);
+            });
+
+            // Update stats
+            const total = projectTasks.length;
+            const done = projectTasks.filter(t => t.status === 'done').length;
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = total > 0 ? Math.round(done/total*100) + '%' : '0%';
+            
+            renderProgressBars();
+        }
+
+        function renderProgressBars() {
+            const agents = ['builder', 'neo', 'hunter', 'madmen'];
+            const projectTasks = tasks.filter(t => t.project === currentProject);
+            
+            const html = agents.map(agent => {
+                const agentTasks = projectTasks.filter(t => t.assignee === agent);
+                const completed = agentTasks.filter(t => t.status === 'done').length;
+                const total = agentTasks.length;
+                const pct = total > 0 ? Math.round(completed/total*100) : 0;
+                
+                return `
+                    <div class="progress-item">
+                        <div class="progress-item-header">
+                            <span>${AGENT_ICONS[agent]} ${agent.charAt(0).toUpperCase() + agent.slice(1)}</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width:${pct}%; opacity:0.8"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('progressBars').innerHTML = html;
+        }
+
+        function renderActivity() {
+            document.getElementById('activityList').innerHTML = activities.map(a => `
+                <div class="activity-item">
+                    <div class="activity-icon" style="background:${AGENT_COLORS[a.agent.toLowerCase()]}20">
+                        ${a.icon}
+                    </div>
+                    <div class="activity-content">
+                        <strong>${a.agent}</strong>
+                        <span>${a.action}</span>
+                    </div>
+                    <div class="activity-time">${a.time}</div>
+                </div>
+            `).join('');
+        }
+
+        function getDueClass(due) {
+            const diff = new Date(due) - new Date();
+            const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+            if (days < 0) return 'overdue';
+            if (days <= 2) return 'soon';
+            return '';
+        }
+
+        // Drag & Drop
+        let draggedTask = null;
+
+        function handleDragStart(e, taskId) {
+            draggedTask = taskId;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            document.querySelectorAll('.column-body').forEach(col => {
+                col.style.background = '';
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.style.background = 'rgba(123, 201, 82, 0.1)';
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.style.background = '';
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.style.background = '';
+            
+            if (!draggedTask) return;
+            
+            const newStatus = e.currentTarget.parentElement.dataset.status;
+            const task = tasks.find(t => t.id === draggedTask);
+            
+            if (task && task.status !== newStatus) {
+                task.status = newStatus;
+                if (newStatus === 'done') task.progress = 100;
+                if (newStatus === 'todo') task.progress = 0;
+                
+                // Add activity
+                activities.unshift({
+                    icon: AGENT_ICONS[task.assignee],
+                    agent: task.assignee.charAt(0).toUpperCase() + task.assignee.slice(1),
+                    action: `a déplacé "${task.title}" vers ${getStatusLabel(newStatus)}`,
+                    time: 'à l\'instant'
+                });
+                
+                renderTasks();
+                renderActivity();
+            }
+            
+            draggedTask = null;
+        }
+
+        function getStatusLabel(status) {
+            const labels = { todo: 'À faire', progress: 'En cours', review: 'Review', done: 'Terminé' };
+            return labels[status] || status;
+        }
+
+        // Modal
+        function selectProject(id) {
+            currentProject = id;
+            const project = projects.find(p => p.id === id);
+            document.getElementById('projectSubtitle').textContent = project.name;
+            renderProjectTabs();
+            renderTasks();
+        }
+
+        function openTaskModal(status) {
+            editingTask = null;
+            document.getElementById('modalTitle').textContent = '✨ Nouvelle Tâche';
+            document.getElementById('taskName').value = '';
+            document.getElementById('taskPriority').value = 'p2';
+            document.getElementById('taskAssignee').value = 'builder';
+            document.getElementById('taskType').value = 'frontend';
+            document.getElementById('taskProgress').value = 0;
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            
+            editingTask = id;
+            document.getElementById('modalTitle').textContent = '✏️ Modifier Tâche';
+            document.getElementById('taskName').value = task.title;
+            document.getElementById('taskPriority').value = task.priority;
+            document.getElementById('taskAssignee').value = task.assignee;
+            document.getElementById('taskType').value = task.type;
+            document.getElementById('taskProgress').value = task.progress;
+            document.getElementById('taskDue').value = task.due;
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').classList.remove('active');
+            editingTask = null;
+        }
+
+        function saveTask() {
+            const title = document.getElementById('taskName').value;
+            if (!title) return;
+            
+            const taskData = {
+                title: title,
+                priority: document.getElementById('taskPriority').value,
+                assignee: document.getElementById('taskAssignee').value,
+                type: document.getElementById('taskType').value,
+                progress: parseInt(document.getElementById('taskProgress').value),
+                due: document.getElementById('taskDue').value,
+                project: currentProject
+            };
+            
+            if (editingTask) {
+                const task = tasks.find(t => t.id === editingTask);
+                Object.assign(task, taskData);
+            } else {
+                tasks.push({
+                    id: Date.now(),
+                    ...taskData,
+                    status: 'todo'
+                });
+            }
+            
+            closeTaskModal();
+            renderTasks();
+        }
+
+        // Init
+        renderProjectTabs();
+        renderTasks();
+        renderActivity();
+
+        // Expose functions
+        window.selectProject = selectProject;
+        window.openTaskModal = openTaskModal;
+        window.editTask = editTask;
+        window.closeTaskModal = closeTaskModal;
+        window.saveTask = saveTask;
+        window.handleDragStart = handleDragStart;
+        window.handleDragEnd = handleDragEnd;
+        window.handleDragOver = handleDragOver;
+        window.handleDragLeave = handleDragLeave;
+        window.handleDrop = handleDrop;
+
+        // Add some random activity on load
+        setInterval(() => {
+            const randomAgents = ['builder', 'neo', 'hunter', 'madmen'];
+            const randomActions = ['a push du code', 'a review une PR', 'a terminé une tâche', 'a ajouté un commentaire'];
+            const agent = randomAgents[Math.floor(Math.random() * randomAgents.length)];
+            
+            if (Math.random() > 0.7) {
+                activities.unshift({
+                    icon: AGENT_ICONS[agent],
+                    agent: agent.charAt(0).toUpperCase() + agent.slice(1),
+                    action: randomActions[Math.floor(Math.random() * randomActions.length)],
+                    time: 'à l\'instant'
+                });
+                activities.pop();
+                renderActivity();
+            }
+        }, 15000);
+    </script>
+</body>
+</html>

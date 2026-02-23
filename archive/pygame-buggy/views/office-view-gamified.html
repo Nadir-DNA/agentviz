@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 Mission Control - Office View</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #080c14;
+            --bg-secondary: #0f1628;
+            --bg-panel: rgba(15, 22, 40, 0.95);
+            --accent: #00ff88;
+            --accent-dim: #00b464;
+            --accent-glow: rgba(0, 255, 136, 0.4);
+            --hologram: #00ffc8;
+            --gold: #ffd700;
+            --purple: #9b59b6;
+            --xp-bar: linear-gradient(90deg, #ff6b35, #ffd700);
+            
+            --status-working: #00ff88;
+            --status-idle: #ffa500;
+            --status-blocked: #ff3232;
+            
+            --builder-color: #00d4ff;
+            --neo-color: #ff6b35;
+            --hunter-color: #9b59b6;
+            --madmen-color: #ffd700;
+            
+            --text-primary: #ffffff;
+            --text-dim: #647388;
+            --border-glow: rgba(0, 255, 136, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* ===== PARTICLES CANVAS ===== */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        /* ===== ANIMATED GRID BACKGROUND ===== */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridPulse 4s ease-in-out infinite;
+            z-index: 0;
+        }
+        
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        /* ===== FLOATING PARTICLES BACKGROUND ===== */
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: floatUp 15s linear infinite;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+                transform: translateY(90vh) scale(1);
+            }
+            90% {
+                opacity: 0.6;
+                transform: translateY(10vh) scale(1);
+            }
+            100% {
+                transform: translateY(-10vh) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        /* ===== MAIN CONTAINER ===== */
+        .office-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* ===== HEADER WITH XP BAR ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            animation: scanline 2s linear infinite;
+        }
+        
+        @keyframes scanline {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* Navigation between views */
+        .view-nav { display: flex; gap: 8px; }
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--text-dim);
+            font-size: 13px;
+            transition: all 0.2s ease;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .nav-link:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+        .nav-link.active { background: var(--accent-dim); color: var(--accent); }
+        
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--hologram));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px var(--accent-glow);
+        }
+        
+        .header-subtitle {
+            font-size: 14px;
+            color: var(--text-dim);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        
+        /* ===== TEAM XP BAR ===== */
+        .team-xp-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+        
+        .team-xp-info {
+            text-align: right;
+        }
+        
+        .team-level {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .team-title {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+        
+        .xp-bar-container {
+            width: 300px;
+            position: relative;
+        }
+        
+        .xp-bar-bg {
+            height: 28px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1), inset 0 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        .xp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b35, #ffd700, #ffeb3b);
+            border-radius: 12px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            min-width: 30px;
+        }
+        
+        .xp-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: xpShine 2s ease-in-out infinite;
+        }
+        
+        @keyframes xpShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .xp-bar-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            z-index: 2;
+        }
+        
+        /* ===== BADGES SECTION ===== */
+        .badges-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 20px;
+            padding-left: 20px;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .badges-container {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid transparent;
+        }
+        
+        .badge.unlocked {
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+            animation: badgeGlow 2s ease-in-out infinite;
+        }
+        
+        .badge.locked {
+            opacity: 0.3;
+            filter: grayscale(1);
+        }
+        
+        @keyframes badgeGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.7); }
+        }
+        
+        .badge:hover {
+            transform: scale(1.2);
+        }
+        
+        .badge-tooltip {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-panel);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 100;
+        }
+        
+        .badge:hover .badge-tooltip {
+            opacity: 1;
+        }
+        
+        /* ===== EFFICIENCY BAR ===== */
+        .efficiency-panel {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 1px solid var(--border-glow);
+            margin-top: 15px;
+        }
+        
+        .efficiency-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 2px;
+        }
+        
+        .efficiency-bar-container {
+            width: 150px;
+            height: 18px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+        
+        .efficiency-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+            transition: width 0.5s ease;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        
+        .efficiency-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            min-width: 50px;
+            text-align: right;
+        }
+        
+        /* ===== WORKSTATIONS GRID ===== */
+        .workstations-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            padding: 20px 0;
+        }
+        
+        /* ===== WORKSTATION CARD ===== */
+        .workstation {
+            background: var(--bg-panel);
+            border-radius: 16px;
+            padding: 25px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .workstation.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .workstation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .workstation.working::before {
+            background: var(--status-working);
+            box-shadow: 0 0 20px var(--status-working);
+        }
+        
+        .workstation.idle::before {
+            background: var(--status-idle);
+            box-shadow: 0 0 15px var(--status-idle);
+        }
+        
+        .workstation.blocked::before {
+            background: var(--status-blocked);
+            box-shadow: 0 0 20px var(--status-blocked);
+        }
+        
+        .workstation.working {
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.15), inset 0 0 40px rgba(0, 255, 136, 0.02);
+        }
+        
+        .workstation.idle {
+            box-shadow: 0 0 25px rgba(255, 165, 0, 0.1);
+        }
+        
+        .workstation.blocked {
+            box-shadow: 0 0 35px rgba(255, 50, 50, 0.15);
+        }
+        
+        /* Hover glow effect */
+        .workstation:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 50px rgba(0, 255, 136, 0.2);
+        }
+        
+        /* ===== AGENT AVATAR WITH GLOW ===== */
+        .agent-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid currentColor;
+        }
+        
+        .agent-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid currentColor;
+            opacity: 0.5;
+            animation: avatarPulse 2s ease-in-out infinite;
+        }
+        
+        .agent-avatar::before {
+            content: '';
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.1;
+            filter: blur(10px);
+            animation: avatarGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes avatarPulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.15); opacity: 0; }
+        }
+        
+        @keyframes avatarGlow {
+            0%, 100% { opacity: 0.1; transform: scale(1); }
+            50% { opacity: 0.2; transform: scale(1.1); }
+        }
+        
+        /* ===== STATUS BADGE ===== */
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .status-badge.working {
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--status-working);
+            border: 1px solid var(--status-working);
+        }
+        
+        .status-badge.idle {
+            background: rgba(255, 165, 0, 0.15);
+            color: var(--status-idle);
+            border: 1px solid var(--status-idle);
+        }
+        
+        .status-badge.blocked {
+            background: rgba(255, 50, 50, 0.15);
+            color: var(--status-blocked);
+            border: 1px solid var(--status-blocked);
+            animation: blockedPulse 1s ease-in-out infinite;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: statusBlink 1s ease-in-out infinite;
+        }
+        
+        .status-badge.working .status-dot {
+            background: var(--status-working);
+            box-shadow: 0 0 10px var(--status-working);
+        }
+        
+        .status-badge.idle .status-dot {
+            background: var(--status-idle);
+            animation: none;
+        }
+        
+        .status-badge.blocked .status-dot {
+            background: var(--status-blocked);
+        }
+        
+        @keyframes statusBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        @keyframes blockedPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        /* ===== COMPUTER SCREEN ===== */
+        .computer-screen {
+            background: #0a0f18;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .screen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .screen-title {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .screen-activity {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .activity-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.5;
+        }
+        
+        .activity-dot.active {
+            opacity: 1;
+            animation: typingDot 0.6s ease-in-out infinite;
+        }
+        
+        .activity-dot:nth-child(2) { animation-delay: 0.2s; }
+        .activity-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingDot {
+            0%, 100% { transform: translateY(0); opacity: 1; }
+            50% { transform: translateY(-3px); opacity: 0.3; }
+        }
+        
+        /* ===== CODE LINES ===== */
+        .code-lines {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        
+        .code-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            animation: codeFadeIn 0.3s ease forwards;
+        }
+        
+        @keyframes codeFadeIn {
+            to { opacity: 1; }
+        }
+        
+        .code-keyword { color: var(--accent); }
+        .code-string { color: var(--gold); }
+        .code-comment { color: var(--text-dim); }
+        .code-function { color: #00d4ff; }
+        
+        /* ===== PROGRESS BAR ===== */
+        .progress-container {
+            margin-top: 15px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin-bottom: 6px;
+            color: var(--text-dim);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+        
+        .progress-fill.working {
+            background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        
+        .progress-fill.idle {
+            background: var(--status-idle);
+        }
+        
+        .progress-fill.blocked {
+            background: var(--status-blocked);
+        }
+        
+        /* ===== AGENT XP mini ===== */
+        .agent-xp-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+        
+        .agent-xp-level {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold);
+            min-width: 40px;
+        }
+        
+        .agent-xp-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .agent-xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b35, #ffd700);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .agent-xp-text {
+            font-size: 10px;
+            color: var(--text-dim);
+            min-width: 50px;
+            text-align: right;
+        }
+        
+        /* ===== CURRENT TASK ===== */
+        .current-task {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 15px;
+            border-left: 3px solid var(--accent);
+        }
+        
+        .task-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        
+        .task-text {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+        
+        /* ===== LIVE INDICATOR ===== */
+        .live-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 100;
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: livePulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes livePulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 var(--accent-glow);
+            }
+            50% { 
+                transform: scale(1.2);
+                box-shadow: 0 0 0 8px transparent;
+            }
+        }
+        
+        /* ===== CORNER DECORATIONS ===== */
+        .corner-decor {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: var(--accent);
+            border-style: solid;
+            opacity: 0.5;
+        }
+        
+        .corner-decor.top-left { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+        .corner-decor.top-right { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+        .corner-decor.bottom-left { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+        .corner-decor.bottom-right { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+        
+        /* ===== LEVEL UP OVERLAY ===== */
+        .level-up-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        
+        .level-up-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .level-up-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            animation: levelUpPulse 0.5s ease-out;
+        }
+        
+        @keyframes levelUpPulse {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .level-up-subtitle {
+            font-size: 24px;
+            color: var(--text-primary);
+            margin-top: 10px;
+        }
+        
+        .level-up-badge {
+            font-size: 64px;
+            margin-top: 20px;
+            animation: badgeBounce 0.6s ease-out 0.3s both;
+        }
+        
+        @keyframes badgeBounce {
+            0% { transform: scale(0) rotate(-180deg); }
+            50% { transform: scale(1.3) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        
+        /* ===== SOUND TOGGLE ===== */
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 150px;
+            padding: 8px 16px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .sound-toggle:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        /* ===== VIEW TRANSITIONS ===== */
+        .view-selector {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            padding: 10px 20px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glow);
+            border-radius: 30px;
+            z-index: 100;
+        }
+        
+        .view-btn {
+            padding: 8px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .view-btn.active {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+        
+        .view-btn:hover:not(.active) {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent);
+        }
+        
+        /* ===== VIEW CONTAINERS ===== */
+        .view-container {
+            display: none;
+            animation: viewFadeIn 0.5s ease;
+        }
+        
+        .view-container.active {
+            display: block;
+        }
+        
+        @keyframes viewFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-dim);
+            font-size: 12px;
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .workstations-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .team-xp-section {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .xp-bar-container {
+                width: 200px;
+            }
+        }
+        
+        /* ===== XP FLOATING TEXT ===== */
+        .xp-float {
+            position: absolute;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            pointer-events: none;
+            animation: xpFloatUp 1.5s ease-out forwards;
+            z-index: 1500;
+        }
+        
+        @keyframes xpFloatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-60px) scale(1.2);
+            }
+        }
+        
+        /* ===== TASK COMPLETE EFFECT ===== */
+        @keyframes taskComplete {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 50px rgba(0, 255, 136, 0.5); }
+            100% { transform: scale(1); }
+        }
+        
+        .workstation.task-complete {
+            animation: taskComplete 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Canvas -->
+    <canvas id="particles-canvas"></canvas>
+    
+    <!-- Floating Background Particles -->
+    <div class="floating-particles" id="floatingParticles"></div>
+    
+    <div class="grid-bg"></div>
+    
+    <div class="live-indicator">
+        <span class="live-dot"></span>
+        <span>LIVE</span>
+    </div>
+    
+    <button class="sound-toggle" id="soundToggle">🔊 Son ON</button>
+    
+    <div class="office-container">
+        <!-- View Selector -->
+        <div class="view-selector">
+            <button class="view-btn active" data-view="office">🏢 Bureau</button>
+            <button class="view-btn" data-view="stats">📊 Stats</button>
+            <button class="view-btn" data-view="achievements">🏆 Succès</button>
+        </div>
+        
+        <!-- Office View -->
+        <div class="view-container active" id="officeView">
+            <header class="header">
+                <div class="header-title">
+                    <h1>🏆 Mission Control</h1>
+                    <span class="header-subtitle">Digital Operations Center</span>
+                </div>
+                
+                <nav class="view-nav">
+                    <a href="office-view.html" class="nav-link">Classic</a>
+                    <a href="office-view-realtime.html" class="nav-link">Realtime</a>
+                    <a href="office-view-gamified.html" class="nav-link active">Gamified</a>
+                </nav>
+                
+                <div class="team-xp-section">
+                    <div class="team-xp-info">
+                        <div class="team-level">Team Level <span id="teamLevelNum">3</span></div>
+                        <div class="team-title" id="teamTitle">Explorateurs</div>
+                    </div>
+                    <div class="xp-bar-container">
+                        <div class="xp-bar-bg">
+                            <div class="xp-bar-fill" id="xpBarFill" style="width: 45%"></div>
+                            <div class="xp-bar-text"><span id="currentXP">1450</span> / <span id="nextLevelXP">2000</span> XP</div>
+                        </div>
+                    </div>
+                    
+                    <div class="badges-section">
+                        <div class="badges-container" id="badgesContainer">
+                            <!-- Badges will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="efficiency-panel">
+                    <span class="efficiency-label">EFFICIENCE</span>
+                    <div class="efficiency-bar-container">
+                        <div class="efficiency-bar" id="efficiencyBar" style="width: 0%"></div>
+                    </div>
+                    <span class="efficiency-value" id="efficiencyValue">0%</span>
+                </div>
+            </header>
+            
+            <div class="workstations-grid" id="workstationsGrid">
+                <!-- Workstations will be rendered by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Stats View -->
+        <div class="view-container" id="statsView">
+            <header class="header">
+                <div class="header-title">
+                    <h1>📊 Tableau de Bord</h1>
+                    <span class="header-subtitle">Statistiques Équipe</span>
+                </div>
+            </header>
+            <div class="workstations-grid" id="statsGrid">
+                <!-- Stats will be rendered here -->
+            </div>
+        </div>
+        
+        <!-- Achievements View -->
+        <div class="view-container" id="achievementsView">
+            <header class="header">
+                <div class="header-title">
+                    <h1>🏆 Galerie des Succès</h1>
+                    <span class="header-subtitle">Badges et Réalisations</span>
+                </div>
+            </header>
+            <div class="badges-gallery" id="badgesGallery">
+                <!-- Badges gallery will be rendered here -->
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <p>Ralv.ai Style Office View • Powered by OpenClaw • Gamification Activée</p>
+        </footer>
+    </div>
+    
+    <!-- Level Up Overlay -->
+    <div class="level-up-overlay" id="levelUpOverlay">
+        <div class="level-up-title">LEVEL UP!</div>
+        <div class="level-up-subtitle" id="levelUpSubtitle">Team Level 4</div>
+        <div class="level-up-badge" id="levelUpBadge">🚀</div>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="xpSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRl9vT1BXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU" type="audio/wav">
+    </audio>
+    <audio id="levelUpSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRl9vT1BXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU" type="audio/wav">
+    </audio>
+    <audio id="badgeSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRl9vT1BXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU" type="audio/wav">
+    </audio>
+
+    <script>
+        // ===== CONFIGURATION =====
+        const CONFIG = window.AGENTVIZ_CONFIG || {};
+        const API_BASE = CONFIG.apiBase || 'http://localhost:8765';
+        const USE_REALTIME = CONFIG.useRealtime !== false;
+        
+        // ===== AUDIO SYSTEM =====
+        // Check AudioContext support
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let soundEnabled = true;
+        
+        function initAudio() {
+            if (!AudioContextClass) {
+                console.warn('AudioContext not supported');
+                return false;
+            }
+            try {
+                audioCtx = new AudioContextClass();
+                return true;
+            } catch (e) {
+                console.warn('Failed to create AudioContext:', e);
+                return false;
+            }
+        }
+        
+        // Initialize audio on first user interaction
+        document.addEventListener('click', () => {
+            if (!audioCtx && AudioContextClass) {
+                initAudio();
+            }
+        }, { once: true });
+        
+        function playTone(frequency, duration, type = 'sine', volume = 0.3) {
+            if (!soundEnabled || !audioCtx) return;
+            try {
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                oscillator.frequency.value = frequency;
+                oscillator.type = type;
+                
+                gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log('Audio playback error');
+            }
+        }
+        
+        function playXPSound() {
+            playTone(880, 0.1, 'sine', 0.2);
+            setTimeout(() => playTone(1100, 0.1, 'sine', 0.2), 100);
+        }
+        
+        function playLevelUpSound() {
+            playTone(523, 0.15, 'sine', 0.3);
+            setTimeout(() => playTone(659, 0.15, 'sine', 0.3), 150);
+            setTimeout(() => playTone(784, 0.15, 'sine', 0.3), 300);
+            setTimeout(() => playTone(1047, 0.3, 'sine', 0.3), 450);
+        }
+        
+        function playBadgeSound() {
+            playTone(1200, 0.1, 'square', 0.15);
+            setTimeout(() => playTone(1500, 0.2, 'square', 0.15), 100);
+        }
+        
+        function playTaskCompleteSound() {
+            playTone(660, 0.1, 'sine', 0.25);
+            setTimeout(() => playTone(880, 0.15, 'sine', 0.25), 100);
+        }
+        
+        // Sound toggle
+        document.getElementById('soundToggle').addEventListener('click', function() {
+            soundEnabled = !soundEnabled;
+            this.textContent = soundEnabled ? '🔊 Son ON' : '🔇 Son OFF';
+            if (soundEnabled && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        });
+        
+        // ===== PARTICLES SYSTEM =====
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        class Particle {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.reset();
+            }
+            
+            reset() {
+                this.life = 1;
+                this.decay = 0.01 + Math.random() * 0.02;
+                
+                if (this.type === 'trail') {
+                    this.vx = (Math.random() - 0.5) * 2;
+                    this.vy = -Math.random() * 2 - 1;
+                    this.size = 2 + Math.random() * 3;
+                    this.color = `hsl(${160 + Math.random() * 40}, 100%, 60%)`;
+                } else if (this.type === 'sparkle') {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 2 + Math.random() * 4;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.size = 1 + Math.random() * 2;
+                    this.color = `hsl(${40 + Math.random() * 20}, 100%, 60%)`;
+                } else if (this.type === 'celebration') {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 3 + Math.random() * 6;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed - 2;
+                    this.size = 2 + Math.random() * 4;
+                    const colors = ['#ffd700', '#ff6b35', '#00ff88', '#00d4ff'];
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                }
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.05; // gravity
+                this.life -= this.decay;
+                return this.life > 0;
+            }
+            
+            draw() {
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size * this.life, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Glow effect
+                if (this.type === 'celebration') {
+                    ctx.globalAlpha = this.life * 0.3;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * 3 * this.life, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+        }
+        
+        let particles = [];
+        
+        function spawnParticles(x, y, type, count = 10) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, type));
+            }
+        }
+        
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles = particles.filter(p => {
+                const alive = p.update();
+                if (alive) p.draw();
+                return alive;
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+        
+        // ===== FLOATING BACKGROUND PARTICLES =====
+        function createFloatingParticles() {
+            const container = document.getElementById('floatingParticles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                
+                const colors = ['var(--accent)', 'var(--gold)', 'var(--hologram)', 'var(--purple)'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.boxShadow = `0 0 10px ${particle.style.background}`;
+                
+                container.appendChild(particle);
+            }
+        }
+        createFloatingParticles();
+        
+        // ===== GAME DATA =====
+        const TEAM_LEVELS = [
+            { title: 'Novices', minXP: 0 },
+            { title: 'Apprenants', minXP: 500 },
+            { title: 'Explorateurs', minXP: 1500 },
+            { title: 'Experts', minXP: 3500 },
+            { title: 'Maîtres', minXP: 7000 },
+            { title: 'Légendes', minXP: 15000 }
+        ];
+        
+        const BADGES = [
+            { id: 'first_commit', name: 'First Blood', desc: 'Premier commit effectué', icon: '🗡️', xp: 50 },
+            { id: 'speedrunner', name: 'Speedrunner', desc: 'Tâche en <5min', icon: '⚡', xp: 100 },
+            { id: 'night_owl', name: 'Night Owl', desc: 'Travail après 22h', icon: '🦉', xp: 75 },
+            { id: 'early_bird', name: 'Early Bird', desc: 'Travail avant 7h', icon: '🌅', xp: 75 },
+            { id: 'workaholic', name: 'Workaholic', desc: '10 tâches/jour', icon: '🔥', xp: 200 },
+            { id: 'veilleur', name: 'Veilleur Tech', desc: '5 veilles effectuées', icon: '🔭', xp: 100 },
+            { id: 'reviewer', name: 'Code Reviewer', desc: '10 reviews effectuées', icon: '👀', xp: 150 },
+            { id: 'multi', name: 'Multi-tasker', desc: '3 tâches simultanées', icon: '🎭', xp: 125 },
+            { id: 'mentor', name: 'Mentor', desc: 'Aide un autre agent', icon: '🎓', xp: 175 },
+            { id: 'perfectionist', name: 'Perfectionist', desc: 'Code sans dette', icon: '💎', xp: 250 }
+        ];
+        
+        let gameState = {
+            teamXP: 1450,
+            teamLevel: 2,
+            agentXP: {
+                builder: 450,
+                neo: 380,
+                hunter: 290,
+                madmen: 330
+            },
+            agentLevel: {
+                builder: 3,
+                neo: 2,
+                hunter: 2,
+                madmen: 2
+            },
+            unlockedBadges: ['first_commit', 'speedrunner'],
+            lastTaskComplete: 0
+        };
+        
+        // ===== AGENT CONFIGURATION =====
+        // Note: En production, ces données peuvent venir de l'API via CONFIG.apiBase
+        const AGENTS = {
+            main: {
+                id: 'main',
+                name: 'Manager',
+                icon: '🎯',
+                role: 'Orchestration',
+                color: '#2ecc71'
+            },
+            builder: {
+                id: 'builder',
+                name: 'Builder',
+                icon: '👷',
+                role: 'Senior Full-Stack Dev',
+                color: '#00d4ff'
+            },
+            neo: {
+                id: 'neo',
+                name: 'Neo',
+                icon: '🛠️',
+                role: 'Backend & Infra',
+                color: '#ff6b35'
+            },
+            hunter: {
+                id: 'hunter',
+                name: 'Hunter',
+                icon: '🎯',
+                role: 'Go-to-Market',
+                color: '#9b59b6'
+            },
+            madmen: {
+                id: 'madmen',
+                name: 'Madmen',
+                icon: '📢',
+                role: 'Marketing & Com',
+                color: '#ffd700'
+            }
+        };
+        
+        // Agent states (dynamique - peut être mis à jour via API)
+        let agentStates = {
+            main: { state: 'working', task: 'Coordination des agents et gestion du projet', progress: 60 },
+            builder: { state: 'working', task: 'Création du Dashboard avec animations', progress: 45 },
+            neo: { state: 'working', task: 'API REST endpoints pour le monitoring', progress: 72 },
+            hunter: { state: 'idle', task: 'Veille concurrentielle - analyse outils', progress: 0 },
+            madmen: { state: 'working', task: 'Rédaction campagne LinkedIn', progress: 28 }
+        };
+        
+        // Code snippets
+        const CODE_SNIPPETS = {
+            main: [
+                { type: 'keyword', text: 'async' },
+                { type: 'normal', text: ' ' },
+                { type: 'keyword', text: 'function' },
+                { type: 'normal', text: ' ' },
+                { type: 'function', text: 'orchestrate' },
+                { type: 'normal', text: '() {\n  ' },
+                { type: 'keyword', text: 'return' },
+                { type: 'normal', text: ' ' },
+                { type: 'function', text: 'coordination' },
+                { type: 'normal', text: '()' }
+            ],
+            builder: [
+                { type: 'keyword', text: 'const' },
+                { type: 'normal', text: ' Dashboard ' },
+                { type: 'normal', text: '=' },
+                { type: 'normal', text: ' {\n  component:' },
+                { type: 'string', text: '"OfficeView"' },
+                { type: 'normal', text: ',\n  ' },
+                { type: 'function', text: 'animate()' }
+            ],
+            neo: [
+                { type: 'keyword', text: '@app.get' },
+                { type: 'normal', text: '(' },
+                { type: 'string', text: '"/status"' },
+                { type: 'normal', text: ')\n' },
+                { type: 'keyword', text: 'async def' },
+                { type: 'normal', text: ' ' },
+                { type: 'function', text: 'get_status' },
+                { type: 'normal', text: '():' }
+            ],
+            hunter: [
+                { type: 'comment', text: '# Recherche concurrentielle' },
+                { type: 'normal', text: '\n' },
+                { type: 'keyword', text: 'for' },
+                { type: 'normal', text: ' c ' },
+                { type: 'keyword', text: 'in' },
+                { type: 'normal', text: ' competitors:\n    ' },
+                { type: 'function', text: 'analyze' },
+                { type: 'normal', text: '(c)' }
+            ],
+            madmen: [
+                { type: 'keyword', text: 'const' },
+                { type: 'normal', text: ' campaign ' },
+                { type: 'normal', text: '=' },
+                { type: 'normal', text: ' {\n  ' },
+                { type: 'string', text: '"LinkedIn"' },
+                { type: 'normal', text: ',\n  ' },
+                { type: 'function', text: 'generateCopy' },
+                { type: 'normal', text: '()\n}' }
+            ]
+        };
+        
+        // ===== RENDER FUNCTIONS =====
+        function renderWorkstation(agentId) {
+            const agent = AGENTS[agentId];
+            const state = agentStates[agentId];
+            const agentXP = gameState.agentXP[agentId];
+            const agentLevel = gameState.agentLevel[agentId];
+            
+            const statusClass = state.state;
+            const statusText = {
+                'working': '🔄 EN TRAVAIL',
+                'idle': '⏸️ EN ATTENTE',
+                'blocked': '⚠️ BLOQUÉ'
+            }[state.state];
+            
+            const codeLines = CODE_SNIPPETS[agentId];
+            const xpProgress = (agentXP % 500) / 500 * 100;
+            
+            return `
+                <div class="workstation ${statusClass}" data-agent="${agentId}" 
+                     onmouseenter="spawnParticles(event.clientX, event.clientY, 'trail', 3)">
+                    <div class="corner-decor top-left"></div>
+                    <div class="corner-decor top-right"></div>
+                    <div class="corner-decor bottom-left"></div>
+                    <div class="corner-decor bottom-right"></div>
+                    
+                    <div class="ws-header">
+                        <div class="agent-info">
+                            <div class="agent-avatar" style="color: ${agent.color}">
+                                ${agent.icon}
+                            </div>
+                            <div class="agent-details">
+                                <h3>${agent.name}</h3>
+                                <span class="agent-role">${agent.role}</span>
+                            </div>
+                        </div>
+                        <div class="status-badge ${statusClass}">
+                            <span class="status-dot"></span>
+                            ${statusText}
+                        </div>
+                    </div>
+                    
+                    <div class="computer-screen">
+                        <div class="screen-header">
+                            <span class="screen-title">Terminal — ${agent.id}_session</span>
+                            <div class="screen-activity">
+                                <span class="activity-dot ${state.state === 'working' ? 'active' : ''}"></span>
+                                <span class="activity-dot ${state.state === 'working' ? 'active' : ''}"></span>
+                                <span class="activity-dot ${state.state === 'working' ? 'active' : ''}"></span>
+                            </div>
+                        </div>
+                        <div class="code-lines">
+                            ${codeLines.map((line, i) => `
+                                <div class="code-line" style="animation-delay: ${i * 0.1}s">
+                                    <span style="color: ${line.type === 'keyword' ? 'var(--accent)' : line.type === 'string' ? 'var(--gold)' : line.type === 'function' ? '#00d4ff' : line.type === 'comment' ? 'var(--text-dim)' : 'inherit'}">${line.text}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="agent-xp-mini">
+                        <span class="agent-xp-level">Lv.${agentLevel}</span>
+                        <div class="agent-xp-bar">
+                            <div class="agent-xp-fill" style="width: ${xpProgress}%"></div>
+                        </div>
+                        <span class="agent-xp-text">${agentXP} XP</span>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Progression</span>
+                            <span>${state.progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill ${statusClass}" style="width: ${state.progress}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="current-task">
+                        <div class="task-label">Tâche en cours</div>
+                        <div class="task-text">${state.task}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderBadges() {
+            const container = document.getElementById('badgesContainer');
+            const recentBadges = BADGES.slice(0, 5);
+            
+            container.innerHTML = recentBadges.map(badge => {
+                const unlocked = gameState.unlockedBadges.includes(badge.id);
+                return `
+                    <div class="badge ${unlocked ? 'unlocked' : 'locked'}" 
+                         onclick="showBadgeDetail('${badge.id}')">
+                        ${badge.icon}
+                        <div class="badge-tooltip">
+                            <strong>${badge.name}</strong><br>
+                            ${badge.desc}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderBadgesGallery() {
+            const gallery = document.getElementById('badgesGallery');
+            gallery.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; padding: 20px 0;';
+            
+            gallery.innerHTML = BADGES.map(badge => {
+                const unlocked = gameState.unlockedBadges.includes(badge.id);
+                return `
+                    <div class="workstation ${unlocked ? 'working' : 'idle'}" 
+                         style="text-align: center; padding: 30px;">
+                        <div style="font-size: 48px; ${unlocked ? '' : 'opacity: 0.3; filter: grayscale(1);'}">
+                            ${badge.icon}
+                        </div>
+                        <h3 style="margin: 15px 0 5px; font-family: Orbitron;">${badge.name}</h3>
+                        <p style="color: var(--text-dim); font-size: 12px;">${badge.desc}</p>
+                        <p style="color: var(--gold); font-size: 14px; margin-top: 10px;">+${badge.xp} XP</p>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderStats() {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="workstation working" style="grid-column: span 2;">
+                    <h2 style="font-family: Orbitron; margin-bottom: 20px;">📈 Statistiques d'Équipe</h2>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+                        <div style="text-align: center; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                            <div style="font-size: 36px; font-family: Orbitron; color: var(--gold);">${gameState.teamXP}</div>
+                            <div style="color: var(--text-dim);">XP Total</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                            <div style="font-size: 36px; font-family: Orbitron; color: var(--accent);">${gameState.teamLevel + 1}</div>
+                            <div style="color: var(--text-dim);">Level Team</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                            <div style="font-size: 36px; font-family: Orbitron; color: var(--purple);">${gameState.unlockedBadges.length}</div>
+                            <div style="color: var(--text-dim);">Badges</div>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px;">
+                            <div style="font-size: 36px; font-family: Orbitron; color: var(--builder-color);">${Object.keys(AGENTS).length}</div>
+                            <div style="color: var(--text-dim);">Agents</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ===== UPDATE FUNCTIONS =====
+        function updateXPBar() {
+            const currentLevel = gameState.teamLevel;
+            const levelData = TEAM_LEVELS[currentLevel];
+            const nextLevelData = TEAM_LEVELS[currentLevel + 1];
+            
+            if (!nextLevelData) {
+                document.getElementById('xpBarFill').style.width = '100%';
+                document.getElementById('currentXP').textContent = gameState.teamXP;
+                document.getElementById('nextLevelXP').textContent = 'MAX';
+                return;
+            }
+            
+            const xpInLevel = gameState.teamXP - levelData.minXP;
+            const xpNeeded = nextLevelData.minXP - levelData.minXP;
+            const percent = (xpInLevel / xpNeeded) * 100;
+            
+            document.getElementById('xpBarFill').style.width = percent + '%';
+            document.getElementById('currentXP').textContent = gameState.teamXP;
+            document.getElementById('nextLevelXP').textContent = nextLevelData.minXP;
+            document.getElementById('teamLevelNum').textContent = currentLevel + 1;
+            document.getElementById('teamTitle').textContent = levelData.title;
+        }
+        
+        function updateEfficiency() {
+            const working = Object.values(agentStates).filter(s => s.state === 'working').length;
+            const efficiency = (working / 4) * 100;
+            
+            const bar = document.getElementById('efficiencyBar');
+            const value = document.getElementById('efficiencyValue');
+            
+            bar.style.width = efficiency + '%';
+            value.textContent = Math.round(efficiency) + '%';
+            
+            if (efficiency >= 75) {
+                bar.style.background = 'linear-gradient(90deg, var(--accent-dim), var(--accent))';
+            } else if (efficiency >= 50) {
+                bar.style.background = 'linear-gradient(90deg, #cc8400, var(--status-idle))';
+            } else {
+                bar.style.background = 'linear-gradient(90deg, #cc2020, var(--status-blocked))';
+            }
+        }
+        
+        function addXP(amount, x, y) {
+            gameState.teamXP += amount;
+            
+            // Create floating XP text
+            const float = document.createElement('div');
+            float.className = 'xp-float';
+            float.textContent = '+' + amount + ' XP';
+            float.style.left = x + 'px';
+            float.style.top = y + 'px';
+            document.body.appendChild(float);
+            
+            setTimeout(() => float.remove(), 1500);
+            
+            // Check for level up
+            const currentLevel = gameState.teamLevel;
+            const nextLevelData = TEAM_LEVELS[currentLevel + 1];
+            
+            if (nextLevelData && gameState.teamXP >= nextLevelData.minXP) {
+                gameState.teamLevel++;
+                showLevelUp();
+            }
+            
+            updateXPBar();
+            playXPSound();
+            
+            // Spawn celebration particles
+            spawnParticles(x, y, 'sparkle', 15);
+        }
+        
+        function showLevelUp() {
+            const overlay = document.getElementById('levelUpOverlay');
+            const level = gameState.teamLevel + 1;
+            const title = TEAM_LEVELS[Math.min(level, TEAM_LEVELS.length - 1)].title;
+            
+            document.getElementById('levelUpSubtitle').textContent = `Team Level ${level} - ${title}`;
+            
+            const badges = ['🚀', '⭐', '🏆', '💎', '🔥', '🌟'];
+            document.getElementById('levelUpBadge').textContent = badges[level % badges.length];
+            
+            overlay.classList.add('active');
+            playLevelUpSound();
+            
+            // Spawn celebration particles
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    spawnParticles(
+                        Math.random() * window.innerWidth,
+                        Math.random() * window.innerHeight,
+                        'celebration',
+                        30
+                    );
+                }, i * 200);
+            }
+            
+            setTimeout(() => {
+                overlay.classList.remove('active');
+            }, 3000);
+        }
+        
+        function showBadgeDetail(badgeId) {
+            const badge = BADGES.find(b => b.id === badgeId);
+            if (!badge) return;
+            
+            if (!gameState.unlockedBadges.includes(badgeId)) {
+                // Unlock badge
+                gameState.unlockedBadges.push(badgeId);
+                gameState.teamXP += badge.xp;
+                
+                playBadgeSound();
+                renderBadges();
+                
+                // Check for level up after badge XP
+                const currentLevel = gameState.teamLevel;
+                const nextLevelData = TEAM_LEVELS[currentLevel + 1];
+                if (nextLevelData && gameState.teamXP >= nextLevelData.minXP) {
+                    gameState.teamLevel++;
+                    showLevelUp();
+                }
+                
+                updateXPBar();
+                
+                // Show floating XP
+                addXP(badge.xp, window.innerWidth / 2, window.innerHeight / 2);
+            }
+        }
+        
+        // ===== VIEW SWITCHING =====
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+                
+                this.classList.add('active');
+                const view = this.dataset.view;
+                document.getElementById(view + 'View').classList.add('active');
+                
+                // Play transition sound
+                playTone(440, 0.05, 'sine', 0.1);
+                
+                // Spawn transition particles
+                spawnParticles(window.innerWidth / 2, window.innerHeight / 2, 'celebration', 20);
+            });
+        });
+        
+        // ===== SIMULATION =====
+        function simulateUpdates() {
+            if (Math.random() < 0.08) {
+                const agents = Object.keys(agentStates);
+                const randomAgent = agents[Math.floor(Math.random() * agents.length)];
+                
+                if (agentStates[randomAgent].state === 'working') {
+                    agentStates[randomAgent].progress = Math.min(100, agentStates[randomAgent].progress + Math.floor(Math.random() * 15));
+                    
+                    // Task complete
+                    if (agentStates[randomAgent].progress >= 100) {
+                        agentStates[randomAgent].progress = 0;
+                        
+                        // Add XP for task
+                        const xpGain = 25 + Math.floor(Math.random() * 15);
+                        const rect = document.querySelector(`[data-agent="${randomAgent}"]`).getBoundingClientRect();
+                        addXP(xpGain, rect.left + rect.width / 2, rect.top);
+                        
+                        playTaskCompleteSound();
+                        
+                        // Task complete effect
+                        const ws = document.querySelector(`[data-agent="${randomAgent}"]`);
+                        ws.classList.add('task-complete');
+                        spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 'celebration', 25);
+                        
+                        setTimeout(() => ws.classList.remove('task-complete'), 500);
+                    }
+                }
+                
+                renderWorkstations();
+                updateEfficiency();
+            }
+        }
+        
+        // ===== INITIALIZATION =====
+        function renderWorkstations() {
+            const grid = document.getElementById('workstationsGrid');
+            grid.innerHTML = Object.keys(AGENTS).map(renderWorkstation).join('');
+            
+            // Animate workstations entrance
+            document.querySelectorAll('.workstation').forEach((ws, i) => {
+                setTimeout(() => {
+                    ws.classList.add('animate-in');
+                }, i * 150);
+            });
+        }
+        
+        // Optional: Fetch agent data from API
+        async function fetchAgentData() {
+            if (!USE_REALTIME) return;
+            
+            try {
+                const res = await fetch(`${API_BASE}/api/agents`);
+                if (!res.ok) throw new Error('API error');
+                const data = await res.json();
+                
+                // Update states from API
+                Object.entries(data.agents).forEach(([id, agent]) => {
+                    if (agentStates[id]) {
+                        agentStates[id].state = agent.state;
+                        agentStates[id].task = agent.task;
+                        agentStates[id].progress = agent.progress;
+                    }
+                });
+                
+                // Update game state
+                if (data.efficiency !== undefined) {
+                    // Could update UI based on efficiency
+                }
+            } catch (err) {
+                console.log('API not available, using local data');
+            }
+        }
+        
+        // Start
+        renderWorkstations();
+        renderBadges();
+        renderBadgesGallery();
+        renderStats();
+        updateXPBar();
+        updateEfficiency();
+        
+        // Simulation loop
+        setInterval(simulateUpdates, 1500);
+        
+        // Optional: fetch from API periodically
+        if (USE_REALTIME) {
+            fetchAgentData();
+            setInterval(fetchAgentData, 5000);
+        }
+        
+        // Resume audio context on user interaction
+        document.addEventListener('click', () => {
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>

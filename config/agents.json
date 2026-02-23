@@ -1,0 +1,77 @@
+{
+  "version": "1.0.0",
+  "agents": {
+    "main": {
+      "id": "main",
+      "name": "Manager",
+      "icon": "🎯",
+      "role": "Orchestration",
+      "color": "#2ecc71",
+      "badge_color": "#2ecc71",
+      "default_position": [500, 375]
+    },
+    "builder": {
+      "id": "builder",
+      "name": "Builder",
+      "icon": "👷",
+      "role": "Senior Full-Stack Dev",
+      "color": "#00d4ff",
+      "badge_color": "#3498db",
+      "default_position": [250, 250]
+    },
+    "neo": {
+      "id": "neo",
+      "name": "Neo",
+      "icon": "🛠️",
+      "role": "Backend & Infra",
+      "color": "#ff6b35",
+      "badge_color": "#9b59b6",
+      "default_position": [750, 250]
+    },
+    "hunter": {
+      "id": "hunter",
+      "name": "Hunter",
+      "icon": "🔭",
+      "role": "Go-to-Market",
+      "color": "#9b59b6",
+      "badge_color": "#e74c3c",
+      "default_position": [250, 500]
+    },
+    "madmen": {
+      "id": "madmen",
+      "name": "Madmen",
+      "icon": "📢",
+      "role": "Marketing & Com",
+      "color": "#ffd700",
+      "badge_color": "#f39c12",
+      "default_position": [750, 500]
+    },
+    "architect": {
+      "id": "architect",
+      "name": "Architect",
+      "icon": "🏗️",
+      "role": "Architecture",
+      "color": "#ef4444",
+      "badge_color": "#ef4444",
+      "default_position": [400, 200]
+    },
+    "vision": {
+      "id": "vision",
+      "name": "Vision",
+      "icon": "👁️",
+      "role": "Strategy",
+      "color": "#22c55e",
+      "badge_color": "#22c55e",
+      "default_position": [600, 200]
+    }
+  },
+  "xp_levels": [0, 50, 150, 350, 700, 1200, 2000, 3500, 5000, 10000],
+  "gateway": {
+    "url": "http://127.0.0.1:18789",
+    "timeout": 5
+  },
+  "office_view": {
+    "port": 8765,
+    "api_base": "http://localhost:8765"
+  }
+}

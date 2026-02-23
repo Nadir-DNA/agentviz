@@ -1,0 +1,9 @@
+[project]
+name = "agentviz-village"
+version = "3.0.0"
+description = "AgentViz Village - Style Zelda/AC"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.104", "uvicorn[standard]>=0.24", "websockets>=12.0"]
+
+[tool.uv]
+packages = ["backend"]

@@ -1,0 +1,308 @@
+'.dashboard {
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Header - Style panneau en bois */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 32px;
+  background: linear-gradient(145deg, var(--wood-light), var(--wood));
+  border-radius: 24px;
+  border: 4px solid #6d5a3a;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 32px;
+}
+
+.title h1 {
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 2px 2px 0 #5a4a2a;
+  letter-spacing: 1px;
+}
+
+.title span {
+  color: #f5f0d5;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+/* Jauge de bonheur (comme dans AC) */
+.happiness-meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,255,255,0.3);
+  padding: 12px 20px;
+  border-radius: 50px;
+  backdrop-filter: blur(4px);
+}
+
+.happiness-meter span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.bar {
+  width: 180px;
+  height: 20px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 50px;
+  overflow: hidden;
+  border: 2px solid #5a4a2a;
+}
+
+.fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #7bc952 0px,
+    #7bc952 10px,
+    #6ab545 10px,
+    #6ab545 20px
+  );
+  border-radius: 50px;
+  transition: width 0.5s ease;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.1);
+}
+
+.value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* Connection badge */
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #fffdf5;
+  border-radius: 50px;
+  border: 3px solid var(--wood);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.connection .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff8c5a;
+}
+
+.connection.connected .dot {
+  background: #7bc952;
+  animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* Grid - comme un village */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cartes agents - Style maison AC */
+.agent-card {
+  background: var(--card);
+  border-radius: 28px;
+  padding: 28px;
+  border: 4px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.agent-card:hover {
+  transform: translateY(-4px);
+}
+
+.agent-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.avatar-wrapper {
+  position: relative;
+}
+
+.agent-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  background: #fff;
+  border: 4px solid;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+}
+
+/* Bulle de dialogue */
+.speech-bubble {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  background: #fff;
+  border: 3px solid #333;
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  animation: pop-in 0.3s ease;
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 20px;
+  border: 8px solid transparent;
+  border-top-color: #333;
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.agent-info h3 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.role {
+  font-size: 12px;
+  color: var(--text-light);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Status badge - style fruit/item AC */
+.status-badge {
+  margin-left: auto;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 3px solid;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+}
+
+.status-badge.working {
+  background: #e8f5e9;
+  color: #4caf50;
+  border-color: #4caf50;
+}
+
+.status-badge.idle {
+  background: #fff3e0;
+  color: #ff9800;
+  border-color: #ff9800;
+}
+
+.status-badge.blocked {
+  background: #ffebee;
+  color: #f44336;
+  border-color: #f44336;
+}
+
+.status-badge .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Task panel - style panneau quête */
+.task-panel {
+  background: #f5f0e1;
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border: 2px dashed var(--card-border);
+}
+
+.task-label {
+  font-size: 11px;
+  color: var(--text-light);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.task-text {
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Level badge - style feuille */
+.level-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(145deg, #7bc952, #6ab545);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 12px;
+  color: #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+}
+
+/* Petites décorations */
+.agent-card::before {
+  content: '🌿';
+  position: absolute;
+  bottom: -8px;
+  left: 24px;
+  font-size: 20px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.agent-card:hover::before {
+  opacity: 0.6;
+}

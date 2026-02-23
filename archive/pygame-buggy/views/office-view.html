@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' http://localhost:8765 https://fonts.googleapis.com; img-src 'self' data:;">
+    <title>🏢 Mission Control - Office View</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #080c14;
+            --bg-secondary: #0f1628;
+            --bg-panel: rgba(15, 22, 40, 0.95);
+            --accent: #00ff88;
+            --accent-dim: #00b464;
+            --accent-glow: rgba(0, 255, 136, 0.4);
+            --hologram: #00ffc8;
+            --gold: #ffd700;
+            --purple: #9b59b6;
+            
+            /* Status colors - Ralv.ai style */
+            --status-working: #00ff88;
+            --status-idle: #ffa500;
+            --status-blocked: #ff3232;
+            
+            /* Agent colors */
+            --builder-color: #00d4ff;
+            --neo-color: #ff6b35;
+            --hunter-color: #9b59b6;
+            --madmen-color: #ffd700;
+            
+            --text-primary: #ffffff;
+            --text-dim: #8899aa;
+            --border-glow: rgba(0, 255, 136, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Animated grid background */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridPulse 4s ease-in-out infinite;
+            z-index: 0;
+        }
+        
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        /* Main container */
+        .office-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            animation: scanline 2s linear infinite;
+        }
+        
+        @keyframes scanline {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* Navigation between views */
+        .view-nav {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .nav-link {
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--text-dim);
+            font-size: 13px;
+            transition: all 0.2s ease;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+        }
+        
+        .nav-link:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        
+        .nav-link:active {
+            outline: none;
+        }
+        
+        .nav-link.active {
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+        
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--hologram));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px var(--accent-glow);
+        }
+        
+        .header-subtitle {
+            font-size: 14px;
+            color: var(--text-dim);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        
+        /* Efficiency Bar */
+        .efficiency-panel {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 1px solid var(--border-glow);
+        }
+        
+        .efficiency-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: var(--accent);
+            letter-spacing: 2px;
+        }
+        
+        .efficiency-bar-container {
+            width: 200px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+        
+        .efficiency-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+            transition: width 0.5s ease, background 0.5s ease;
+            position: relative;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        
+        .efficiency-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: barShine 2s ease-in-out infinite;
+        }
+        
+        @keyframes barShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .efficiency-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            min-width: 60px;
+            text-align: right;
+        }
+        
+        /* Workstations Grid */
+        .workstations-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            padding: 20px 0;
+        }
+        
+        /* Workstation Card */
+        .workstation {
+            background: var(--bg-panel);
+            border-radius: 16px;
+            padding: 25px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .workstation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .workstation.working::before {
+            background: var(--status-working);
+            box-shadow: 0 0 20px var(--status-working);
+        }
+        
+        .workstation.idle::before {
+            background: var(--status-idle);
+            box-shadow: 0 0 15px var(--status-idle);
+        }
+        
+        .workstation.blocked::before {
+            background: var(--status-blocked);
+            box-shadow: 0 0 20px var(--status-blocked);
+        }
+        
+        /* Status glow effect */
+        .workstation.working {
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.1), inset 0 0 30px rgba(0, 255, 136, 0.02);
+        }
+        
+        .workstation.idle {
+            box-shadow: 0 0 20px rgba(255, 165, 0, 0.1);
+        }
+        
+        .workstation.blocked {
+            box-shadow: 0 0 30px rgba(255, 50, 50, 0.15);
+        }
+        
+        /* Workstation Header */
+        .ws-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .agent-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .agent-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid currentColor;
+        }
+        
+        .agent-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid currentColor;
+            opacity: 0.5;
+            animation: avatarPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes avatarPulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0; }
+        }
+        
+        .agent-details h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .agent-role {
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Status Badge */
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .status-badge.working {
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--status-working);
+            border: 1px solid var(--status-working);
+        }
+        
+        .status-badge.idle {
+            background: rgba(255, 165, 0, 0.15);
+            color: var(--status-idle);
+            border: 1px solid var(--status-idle);
+        }
+        
+        .status-badge.blocked {
+            background: rgba(255, 50, 50, 0.15);
+            color: var(--status-blocked);
+            border: 1px solid var(--status-blocked);
+            animation: blockedPulse 1s ease-in-out infinite;
+        }
+        
+        @keyframes blockedPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: statusBlink 1s ease-in-out infinite;
+        }
+        
+        .status-badge.working .status-dot {
+            background: var(--status-working);
+            box-shadow: 0 0 10px var(--status-working);
+        }
+        
+        .status-badge.idle .status-dot {
+            background: var(--status-idle);
+            animation: none;
+        }
+        
+        .status-badge.blocked .status-dot {
+            background: var(--status-blocked);
+            animation: blockedBlink 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes statusBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        @keyframes blockedBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        /* Computer/Monitor */
+        .computer-screen {
+            background: #0a0f18;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .screen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .screen-title {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .screen-activity {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .activity-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.5;
+        }
+        
+        .activity-dot.active {
+            opacity: 1;
+            animation: typingDot 0.6s ease-in-out infinite;
+        }
+        
+        .activity-dot:nth-child(2) { animation-delay: 0.2s; }
+        .activity-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingDot {
+            0%, 100% { transform: translateY(0); opacity: 1; }
+            50% { transform: translateY(-4px); opacity: 0.3; }
+        }
+        
+        /* Code lines animation */
+        .code-lines {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+        
+        .code-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            animation: codeFadeIn 0.3s ease forwards;
+        }
+        
+        @keyframes codeFadeIn {
+            to { opacity: 1; }
+        }
+        
+        .code-keyword { color: var(--accent); }
+        .code-string { color: var(--gold); }
+        .code-comment { color: var(--text-dim); }
+        .code-function { color: #00d4ff; }
+        
+        /* Progress bar */
+        .progress-container {
+            margin-top: 15px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin-bottom: 6px;
+            color: var(--text-dim);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+        
+        .progress-fill.working {
+            background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+        
+        .progress-fill.idle {
+            background: var(--status-idle);
+        }
+        
+        .progress-fill.blocked {
+            background: var(--status-blocked);
+            animation: progressBlocked 1s ease-in-out infinite;
+        }
+        
+        @keyframes progressBlocked {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Current Task */
+        .current-task {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 15px;
+        }
+        
+        .task-label {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        
+        .task-text {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+        
+        /* Agent specific colors */
+        .workstation[data-agent="builder"] { --agent-color: var(--builder-color); }
+        .workstation[data-agent="neo"] { --agent-color: var(--neo-color); }
+        .workstation[data-agent="hunter"] { --agent-color: var(--hunter-color); }
+        .workstation[data-agent="madmen"] { --agent-color: var(--madmen-color); }
+        
+        .workstation[data-agent="builder"] .agent-avatar,
+        .workstation[data-agent="builder"] .agent-details h3 {
+            color: var(--builder-color);
+        }
+        
+        .workstation[data-agent="neo"] .agent-avatar,
+        .workstation[data-agent="neo"] .agent-details h3 {
+            color: var(--neo-color);
+        }
+        
+        .workstation[data-agent="hunter"] .agent-avatar,
+        .workstation[data-agent="hunter"] .agent-details h3 {
+            color: var(--hunter-color);
+        }
+        
+        .workstation[data-agent="madmen"] .agent-avatar,
+        .workstation[data-agent="madmen"] .agent-details h3 {
+            color: var(--madmen-color);
+        }
+        
+        /* Real-time indicator */
+        .live-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 100;
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: livePulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes livePulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 var(--accent-glow);
+            }
+            50% { 
+                transform: scale(1.2);
+                box-shadow: 0 0 0 8px transparent;
+            }
+        }
+        
+        /* Corner decorations */
+        .corner-decor {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: var(--accent);
+            border-style: solid;
+            opacity: 0.5;
+        }
+        
+        .corner-decor.top-left { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+        .corner-decor.top-right { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+        .corner-decor.bottom-left { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+        .corner-decor.bottom-right { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-dim);
+            font-size: 12px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .workstations-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .efficiency-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    
+    <div class="live-indicator">
+        <span class="live-dot"></span>
+        <span>LIVE</span>
+    </div>
+    
+    <div class="office-container">
+        <header class="header" role="banner">
+            <div class="header-title">
+                <h1>🏢 Mission Control</h1>
+                <span class="header-subtitle">Digital Operations Center</span>
+            </div>
+            
+            <nav class="view-nav" role="navigation" aria-label="Vues">
+                <a href="office-view.html" class="nav-link active" aria-current="page">Classic</a>
+                <a href="office-view-realtime.html" class="nav-link">Realtime</a>
+                <a href="office-view-gamified.html" class="nav-link">Gamified</a>
+            </nav>
+            
+            <div class="efficiency-panel" role="status" aria-live="polite">
+                <span class="efficiency-label">EFFICIENCE</span>
+                <div class="efficiency-bar-container">
+                    <div class="efficiency-bar" id="efficiencyBar" style="width: 0%" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <span class="efficiency-value" id="efficiencyValue">0%</span>
+            </div>
+        </header>
+        
+        <main class="workstations-grid" id="workstationsGrid" role="main" aria-label="Postes de travail">
+            <!-- Workstations will be rendered by JavaScript -->
+        </div>
+        
+        <footer class="footer">
+            <p>Ralv.ai Style Office View • Powered by OpenClaw • Mise à jour temps réel</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Agent configuration (centralized from core/agents.py)
+        // Note: AGENTS is loaded dynamically in production via API
+        const AGENTS = {
+            builder: {
+                id: 'builder',
+                name: 'Builder',
+                icon: '👷',
+                role: 'Senior Full-Stack Dev',
+                color: '#00d4ff'
+            },
+            neo: {
+                id: 'neo',
+                name: 'Neo',
+                icon: '🛠️',
+                role: 'Backend & Infra',
+                color: '#ff6b35'
+            },
+            hunter: {
+                id: 'hunter',
+                name: 'Hunter',
+                icon: '🎯',
+                role: 'Go-to-Market',
+                color: '#9b59b6'
+            },
+            madmen: {
+                id: 'madmen',
+                name: 'Madmen',
+                icon: '📢',
+                role: 'Marketing & Com',
+                color: '#ffd700'
+            },
+            main: {
+                id: 'main',
+                name: 'Manager',
+                icon: '🎯',
+                role: 'Orchestration',
+                color: '#2ecc71'
+            }
+        };
+        
+        // Agent states (in production, loaded from API endpoint /agents/states)
+        let agentStates = {
+            builder: { state: 'working', task: 'Création du composant Dashboard avec animations', progress: 45 },
+            neo: { state: 'working', task: 'API REST endpoints pour le monitoring', progress: 72 },
+            hunter: { state: 'idle', task: 'Veille concurrentielle - analyse des outils', progress: 0 },
+            madmen: { state: 'working', task: 'Rédaction du contenu pour la campagne LinkedIn', progress: 28 },
+            main: { state: 'working', task: 'Coordination des agents et gestion du projet', progress: 60 }
+        };
+        
+        // Code snippets for each agent
+        const CODE_SNIPPETS = {
+            builder: [
+                { type: 'keyword', text: 'const' },
+                { type: 'normal', text: ' Dashboard ' },
+                { type: 'normal', text: '=' },
+                { type: 'normal', text: ' {' },
+                { type: 'normal', text: '\n  component:' },
+                { type: 'string', text: '"OfficeView"' },
+                { type: 'normal', text: ',\n  ' },
+                { type: 'function', text: 'render()' },
+                { type: 'normal', text: ' {' }
+            ],
+            neo: [
+                { type: 'keyword', text: '@app.get' },
+                { type: 'normal', text: '(' },
+                { type: 'string', text: '"/agents/status"' },
+                { type: 'normal', text: ')\n' },
+                { type: 'keyword', text: 'async def' },
+                { type: 'normal', text: ' ' },
+                { type: 'function', text: 'get_status' },
+                { type: 'normal', text: '():\n    ' },
+                { type: 'keyword', text: 'return' },
+                { type: 'normal', text: ' ' },
+                { type: 'function', text: 'AgentManager' },
+                { type: 'normal', text: '().states' }
+            ],
+            hunter: [
+                { type: 'comment', text: '# Recherche concurrentielle' },
+                { type: 'normal', text: '\n' },
+                { type: 'keyword', text: 'for' },
+                { type: 'normal', text: ' competitor ' },
+                { type: 'keyword', text: 'in' },
+                { type: 'normal', text: ' competitors:\n    ' },
+                { type: 'function', text: 'analyze_features' },
+                { type: 'normal', text: '(competitor)\n    ' },
+                { type: 'function', text: 'extract_leads' },
+                { type: 'normal', text: '()' }
+            ],
+            madmen: [
+                { type: 'keyword', text: 'const' },
+                { type: 'normal', text: ' campaign ' },
+                { type: 'normal', text: '=' },
+                { type: 'normal', text: ' {\n  ' },
+                { type: 'string', text: '"LinkedIn Ads"' },
+                { type: 'normal', text: ',\n  ' },
+                { type: 'function', text: 'generateCopy' },
+                { type: 'normal', text: '(),\n  ' },
+                { type: 'function', text: 'schedule' },
+                { type: 'normal', text: '()\n}' }
+            ]
+        };
+        
+        // Render a workstation
+        function renderWorkstation(agentId) {
+            const agent = AGENTS[agentId];
+            const state = agentStates[agentId];
+            
+            const statusClass = state.state;
+            const statusText = {
+                'working': '🔄 EN TRAVAIL',
+                'idle': '⏸️ EN ATTENTE',
+                'blocked': '⚠️ BLOQUÉ'
+            }[state.state];
+            
+            const codeLines = CODE_SNIPPETS[agentId];
+            
+            return `
+                <div class="workstation ${statusClass}" data-agent="${agentId}">
+                    <div class="corner-decor top-left"></div>
+                    <div class="corner-decor top-right"></div>
+                    <div class="corner-decor bottom-left"></div>
+                    <div class="corner-decor bottom-right"></div>
+                    
+                    <div class="ws-header">
+                        <div class="agent-info">
+                            <div class="agent-avatar" style="color: ${agent.color}">
+                                ${agent.icon}
+                            </div>
+                            <div class="agent-details">
+                                <h3>${agent.name}</h3>
+                                <span class="agent-role">${agent.role}</span>
+                            </div>
+                        </div>
+                        <div class="status-badge ${statusClass}">
+                            <span class="status-dot"></span>
+                            ${statusText}
+                        </div>
+                    </div>
+                    
+                    <div class="computer-screen">
+                        <div class="screen-header">
+                            <span class="screen-title">Terminal — ${agent.id}_session</span>
+                            <div class="screen-activity">
+                                <span class="activity-dot ${state.state === 'working' ? 'active' : ''}"></span>
+                                <span class="activity-dot ${state.state === 'working' ? 'active' : ''}"></span>
+                                <span class="activity-dot ${state.state === 'working' ? 'active' : ''}"></span>
+                            </div>
+                        </div>
+                        <div class="code-lines">
+                            ${codeLines.map((line, i) => `
+                                <div class="code-line" style="animation-delay: ${i * 0.1}s">
+                                    <span style="color: ${line.type === 'keyword' ? 'var(--accent)' : line.type === 'string' ? 'var(--gold)' : line.type === 'function' ? '#00d4ff' : line.type === 'comment' ? 'var(--text-dim)' : 'inherit'}">${line.text}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Progression</span>
+                            <span>${state.progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill ${statusClass}" style="width: ${state.progress}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="current-task">
+                        <div class="task-label">Tâche en cours</div>
+                        <div class="task-text">${state.task}</div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Render all workstations
+        function renderWorkstations() {
+            const grid = document.getElementById('workstationsGrid');
+            grid.innerHTML = Object.keys(AGENTS).map(renderWorkstation).join('');
+        }
+        
+        // Update efficiency bar
+        function updateEfficiency() {
+            const working = Object.values(agentStates).filter(s => s.state === 'working').length;
+            const total = Object.keys(agentStates).length;
+            const efficiency = (working / total) * 100;
+            
+            const bar = document.getElementById('efficiencyBar');
+            const value = document.getElementById('efficiencyValue');
+            
+            bar.style.width = efficiency + '%';
+            value.textContent = Math.round(efficiency) + '%';
+            
+            // Color based on efficiency
+            if (efficiency >= 75) {
+                bar.style.background = 'linear-gradient(90deg, var(--accent-dim), var(--accent))';
+            } else if (efficiency >= 50) {
+                bar.style.background = 'linear-gradient(90deg, #cc8400, var(--status-idle))';
+            } else {
+                bar.style.background = 'linear-gradient(90deg, #cc2020, var(--status-blocked))';
+            }
+        }
+        
+        // Simulate real-time updates (in production, this would poll an API)
+        function simulateUpdates() {
+            // Randomly change some states occasionally
+            if (Math.random() < 0.1) {
+                const agents = Object.keys(agentStates);
+                const randomAgent = agents[Math.floor(Math.random() * agents.length)];
+                
+                // Update progress
+                if (agentStates[randomAgent].state === 'working') {
+                    agentStates[randomAgent].progress = Math.min(100, agentStates[randomAgent].progress + Math.floor(Math.random() * 10));
+                    
+                    // Reset if complete
+                    if (agentStates[randomAgent].progress >= 100) {
+                        agentStates[randomAgent].progress = 0;
+                    }
+                }
+                
+                renderWorkstations();
+                updateEfficiency();
+            }
+        }
+        
+        // Initialize
+        renderWorkstations();
+        updateEfficiency();
+        
+        // Start simulation loop
+        setInterval(simulateUpdates, 2000);
+        
+        //
+ Initial animation        document.querySelectorAll('.workstation').forEach((ws, i) => {
+            ws.style.opacity = '0';
+            ws.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                ws.style.transition = 'all 0.5s ease';
+                ws.style.opacity = '1';
+                ws.style.transform = 'translateY(0)';
+            }, i * 150);
+        });
+    </script>
+</body>
+</html>

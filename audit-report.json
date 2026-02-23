@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-02-20T11:47:38.563210",
+  "results": [
+    "hub.html: existe",
+    "village-complete.html: existe",
+    "projects-board.html: existe",
+    "agenda-24h.html: existe",
+    "lien projects-board: OK",
+    "lien agenda: OK",
+    "lien village-complete: OK",
+    "backend: KO",
+    "websocket: basic"
+  ],
+  "score": 3,
+  "total": 9
+}

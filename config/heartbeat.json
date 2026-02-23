@@ -1,0 +1,32 @@
+{
+  "crons": [
+    {
+      "agent_id": "builder",
+      "time": "09:00",
+      "task": "Backlog review - priorisation tâches",
+      "project": "agentviz",
+      "description": "Review et priorisation du backlog, identifier quick wins"
+    },
+    {
+      "agent_id": "builder",
+      "time": "14:00",
+      "task": "Code review & refactoring",
+      "project": "agentviz",
+      "description": "Review PRs, nettoyer dette technique"
+    },
+    {
+      "agent_id": "neo",
+      "time": "10:00",
+      "task": "CI/CD check - validation build",
+      "project": "agentviz",
+      "description": "Vérifier que les pipelines passent"
+    },
+    {
+      "agent_id": "neo",
+      "time": "15:00",
+      "task": "API & database review",
+      "project": "agentviz",
+      "description": "Audit API, perf DB, optimiser requêtes"
+    }
+  ]
+}

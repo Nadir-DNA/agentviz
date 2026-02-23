@@ -1,0 +1,100 @@
+{
+  "cron_id": "agentviz-sprint-sequential",
+  "schedule": "*/10 * * * *",
+  "description": "6 points: 1 point toutes les 10min puis boucle",
+  "current_point": 1,
+  "total_points": 6,
+  "points_completed": 6,
+  "points_status": {
+    "1": "in_progress",
+    "2": "completed",
+    "3": "completed",
+    "4": "completed",
+    "5": "completed",
+    "6": "completed"
+  },
+  "points": [
+    {
+      "id": 1,
+      "title": "Alignement accessibilit\u00e9 mobile",
+      "status": "completed",
+      "done_at": "11:44"
+    },
+    {
+      "id": 2,
+      "title": "\ud83d\udd34 CRITIQUE: Connexion OpenClaw temps r\u00e9el",
+      "description": "WebSocket vers ws://localhost:8765 - Heartbeat 30s - Sync agents",
+      "priority": "P0",
+      "files": [
+        "hub.html",
+        "openclaw-connector.js",
+        "backend/main.py"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": 3,
+      "title": "Bug menu + z-index",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "Animation smooth canvas",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "Validation navigateurs",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "\ud83d\udd0d Audit complet + Test fonctionnalit\u00e9",
+      "description": "Test E2E toutes les pages, Lighthouse, validation liens, console errors",
+      "checks": [
+        "Navigation hamburger fonctionnel",
+        "Drag & drop Kanban",
+        "Agenda drag crons",
+        "Village agents bougent",
+        "WebSocket connect\u00e9",
+        "Lighthouse > 90",
+        "Pas d'erreurs console",
+        "Tous les liens valides"
+      ],
+      "status": "pending"
+    }
+  ],
+  "schedule_next": [
+    {
+      "point": 2,
+      "time": "11:54",
+      "title": "Connexion OpenClaw temps r\u00e9el"
+    },
+    {
+      "point": 3,
+      "time": "12:04",
+      "title": "Bug menu"
+    },
+    {
+      "point": 4,
+      "time": "12:14",
+      "title": "Animation smooth"
+    },
+    {
+      "point": 5,
+      "time": "12:24",
+      "title": "Validation navigateurs"
+    },
+    {
+      "point": 6,
+      "time": "12:34",
+      "title": "Audit complet"
+    },
+    {
+      "point": 1,
+      "time": "12:44",
+      "title": "Loop - Nouveau cycle"
+    }
+  ],
+  "last_run": "2026-02-20T11:47:38.563376"
+}

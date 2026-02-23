@@ -1,0 +1,28 @@
+/* Mobile Responsive Fixes */
+@media (max-width: 768px) {
+  body { padding-left: 20px !important; padding-top: 80px; }
+  .hamburger-btn { top: 15px; left: 15px; width: 50px; height: 50px; }
+  .nav-menu { width: 280px; }
+  
+  /* Kanban mobile */
+  .kanban-board { grid-template-columns: 1fr; }
+  .kanban-column { min-height: 300px; }
+  
+  /* Timeline mobile */
+  .calendar-main { grid-template-columns: 1fr; }
+  .timeline-header { display: none; }
+  .hour-slots { grid-template-columns: 1fr; }
+  
+  /* Village canvas */
+  #villageMap { width: 100%; height: auto; }
+  .floating-panel { flex-direction: column; padding: 12px 20px; }
+}
+
+@media (max-width: 1024px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Tablette */
+@media (max-width: 900px) {
+  .activity-feed { position: static; width: 100%; margin-top: 20px; }
+}

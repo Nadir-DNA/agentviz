@@ -1,0 +1,235 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: ✨
+      - generic [ref=e7]:
+        - strong [ref=e8]: "OFFRE DE LANCEMENT :"
+        - text: 3 mois offerts sur l'abonnement Pro !
+        - link "En savoir plus →" [ref=e9] [cursor=pointer]:
+          - /url: /pricing
+      - button "Fermer la bannière" [ref=e10] [cursor=pointer]:
+        - img [ref=e11]
+    - banner [ref=e14]:
+      - generic [ref=e16]:
+        - link "Amens Logo Amens" [ref=e17] [cursor=pointer]:
+          - /url: /
+          - img "Amens Logo" [ref=e19]
+          - generic [ref=e20]: Amens
+        - navigation [ref=e21]:
+          - link "Explorer" [ref=e22] [cursor=pointer]:
+            - /url: /search
+            - text: Explorer
+          - link "Tarifs" [ref=e23] [cursor=pointer]:
+            - /url: /pricing
+            - text: Tarifs
+          - link "Mon Espace" [ref=e24] [cursor=pointer]:
+            - /url: /auth?role=professional
+            - text: Mon Espace
+        - link "Connexion" [ref=e26] [cursor=pointer]:
+          - /url: /auth
+          - button "Connexion" [ref=e27]
+    - main [ref=e28]:
+      - generic [ref=e29]:
+        - generic [ref=e31]:
+          - generic [ref=e32]:
+            - heading "Trouvez le professionnel Santé qui vous convient" [level=1] [ref=e33]:
+              - text: Trouvez le professionnel
+              - generic [ref=e34]: Santé
+              - generic [ref=e35]: qui vous convient
+            - paragraph [ref=e36]: La destination privilégiée pour découvrir des praticiens d'exception. Une expérience de réservation simple, élégante et apaisante.
+          - generic [ref=e39]:
+            - generic [ref=e41]:
+              - generic [ref=e42]:
+                - img [ref=e43]
+                - textbox "Spécialité, nom..." [ref=e46]
+              - generic [ref=e47]:
+                - img [ref=e48]
+                - textbox "Ville ou code postal" [ref=e51]
+              - button "Rechercher" [ref=e53] [cursor=pointer]
+            - generic [ref=e54]:
+              - paragraph [ref=e55]: Recherches populaires
+              - generic [ref=e56]:
+                - button "Ostéopathe" [ref=e57] [cursor=pointer]
+                - button "Massage" [ref=e58] [cursor=pointer]
+                - button "Coach sportif" [ref=e59] [cursor=pointer]
+                - button "Nutritionniste" [ref=e60] [cursor=pointer]
+                - button "Yoga" [ref=e61] [cursor=pointer]
+                - button "Sophrologie" [ref=e62] [cursor=pointer]
+                - button "Physiothérapie" [ref=e63] [cursor=pointer]
+        - generic [ref=e65]:
+          - generic [ref=e66]:
+            - generic [ref=e67]: Pourquoi choisir Amens ?
+            - heading "L'excellence du bien-être, simplement." [level=2] [ref=e68]:
+              - text: L'excellence du bien-être,
+              - text: simplement.
+            - paragraph [ref=e69]: Une plateforme conçue pour l'exigence des meilleurs praticiens et de leurs clients.
+          - generic [ref=e70]:
+            - generic [ref=e71]:
+              - img [ref=e74]
+              - heading "Professionnels qualifiés" [level=3] [ref=e78]
+              - paragraph [ref=e79]: Accédez à un réseau de professionnels du bien-être certifiés et expérimentés près de chez vous.
+            - generic [ref=e80]:
+              - img [ref=e83]
+              - heading "Réservation instantanée" [level=3] [ref=e85]
+              - paragraph [ref=e86]: Réservez vos créneaux en temps réel avec confirmation immédiate et rappels automatiques.
+            - generic [ref=e87]:
+              - img [ref=e90]
+              - heading "Sécurisé et fiable" [level=3] [ref=e92]
+              - paragraph [ref=e93]: Vos données sont protégées et tous nos praticiens sont vérifiés pour votre sécurité.
+            - generic [ref=e94]:
+              - img [ref=e97]
+              - heading "Communauté active" [level=3] [ref=e102]
+              - paragraph [ref=e103]: Rejoignez une communauté de plus de 10,000 utilisateurs satisfaits et découvrez les avis.
+            - generic [ref=e104]:
+              - img [ref=e107]
+              - heading "Suivi personnalisé" [level=3] [ref=e109]
+              - paragraph [ref=e110]: Suivez votre parcours bien-être avec des recommandations adaptées à vos besoins.
+            - generic [ref=e111]:
+              - img [ref=e114]
+              - heading "Interface intuitive" [level=3] [ref=e116]
+              - paragraph [ref=e117]: Une application simple et élégante pour gérer tous vos rendez-vous bien-être en un clic.
+        - generic [ref=e119]:
+          - generic [ref=e120]:
+            - heading "L'Excellence, accessible." [level=2] [ref=e121]
+            - paragraph [ref=e122]: Une offre unique premium pour tous les professionnels dévoués.
+            - generic [ref=e123]:
+              - generic [ref=e124]: Mensuel
+              - switch "Mensuel Annuel (2 mois offerts)" [ref=e125] [cursor=pointer]
+              - generic [ref=e126]: Annuel (2 mois offerts)
+          - generic [ref=e128]:
+            - generic [ref=e130]: Simple & Complet
+            - generic [ref=e131]:
+              - heading "Premium" [level=3] [ref=e132]
+              - generic [ref=e133]:
+                - generic [ref=e134]: 29€
+                - generic [ref=e135]: /mois
+              - paragraph [ref=e136]: Tout ce dont vous avez besoin pour gérer et développer votre activité, sans compromis.
+            - generic [ref=e137]:
+              - generic [ref=e139]:
+                - generic [ref=e140]:
+                  - img [ref=e141]
+                  - generic [ref=e145]: Code Promo
+                - generic [ref=e146]:
+                  - textbox "BIENVENUE3" [ref=e147]
+                  - button "Vérifier" [disabled]
+              - list [ref=e148]:
+                - listitem [ref=e149]:
+                  - img [ref=e151]
+                  - generic [ref=e153]: Profil complet & Référencement optimisé
+                - listitem [ref=e154]:
+                  - img [ref=e156]
+                  - generic [ref=e158]: Agenda & Réservations illimités
+                - listitem [ref=e159]:
+                  - img [ref=e161]
+                  - generic [ref=e163]: Paiement en ligne sécurisé (Stripe)
+                - listitem [ref=e164]:
+                  - img [ref=e166]
+                  - generic [ref=e168]: Rappels par Mail automatiques
+                - listitem [ref=e169]:
+                  - img [ref=e171]
+                  - generic [ref=e173]: Gestion de la patientèle (CRM)
+                - listitem [ref=e174]:
+                  - img [ref=e176]
+                  - generic [ref=e178]: Support prioritaire dédié
+                - listitem [ref=e179]:
+                  - img [ref=e181]
+                  - generic [ref=e183]: Statistiques d'activité détaillées
+                - listitem [ref=e184]:
+                  - img [ref=e186]
+                  - generic [ref=e188]: Page de réservation personnalisée
+              - button "S'abonner (29€/mois)" [ref=e189] [cursor=pointer]
+              - paragraph [ref=e190]: 7 jours d'essai gratuit. Annulable à tout moment.
+        - generic [ref=e192]:
+          - generic [ref=e193]:
+            - generic [ref=e194]: Interface Pro
+            - heading "Une gestion simplifiée, une élégance absolue." [level=2] [ref=e195]:
+              - text: Une gestion simplifiée,
+              - text: une élégance absolue.
+            - paragraph [ref=e196]: Découvrez un tableau de bord pensé pour la clarté. Tout ce dont vous avez besoin, sans le superflu.
+          - img "Dashboard AMENS" [ref=e200]
+        - generic [ref=e204]:
+          - generic [ref=e205]:
+            - heading "Questions fréquentes" [level=2] [ref=e206]
+            - paragraph [ref=e207]: Tout ce que vous devez savoir sur AMENS
+          - generic [ref=e208]:
+            - heading "Comment fonctionne la réservation en ligne ?" [level=3] [ref=e210]:
+              - button "Comment fonctionne la réservation en ligne ?" [ref=e211] [cursor=pointer]:
+                - text: Comment fonctionne la réservation en ligne ?
+                - img [ref=e212]
+            - heading "Les professionnels sont-ils vraiment vérifiés ?" [level=3] [ref=e215]:
+              - button "Les professionnels sont-ils vraiment vérifiés ?" [ref=e216] [cursor=pointer]:
+                - text: Les professionnels sont-ils vraiment vérifiés ?
+                - img [ref=e217]
+            - heading "Puis-je annuler ou modifier mon rendez-vous ?" [level=3] [ref=e220]:
+              - button "Puis-je annuler ou modifier mon rendez-vous ?" [ref=e221] [cursor=pointer]:
+                - text: Puis-je annuler ou modifier mon rendez-vous ?
+                - img [ref=e222]
+            - heading "Y a-t-il des frais cachés ?" [level=3] [ref=e225]:
+              - button "Y a-t-il des frais cachés ?" [ref=e226] [cursor=pointer]:
+                - text: Y a-t-il des frais cachés ?
+                - img [ref=e227]
+            - heading "Comment fonctionne le support client ?" [level=3] [ref=e230]:
+              - button "Comment fonctionne le support client ?" [ref=e231] [cursor=pointer]:
+                - text: Comment fonctionne le support client ?
+                - img [ref=e232]
+            - heading "Puis-je essayer la plateforme gratuitement ?" [level=3] [ref=e235]:
+              - button "Puis-je essayer la plateforme gratuitement ?" [ref=e236] [cursor=pointer]:
+                - text: Puis-je essayer la plateforme gratuitement ?
+                - img [ref=e237]
+        - generic [ref=e240]:
+          - generic [ref=e241]:
+            - generic [ref=e242]:
+              - img "Amens Logo" [ref=e244]
+              - paragraph [ref=e245]: Une approche holistique pour connecter les meilleurs praticiens avec ceux qui cherchent l'excellence.
+              - generic [ref=e246]:
+                - link [ref=e247] [cursor=pointer]:
+                  - /url: "#"
+                  - img [ref=e248]
+                - link [ref=e250] [cursor=pointer]:
+                  - /url: "#"
+                  - img [ref=e251]
+                - link [ref=e253] [cursor=pointer]:
+                  - /url: "#"
+                  - img [ref=e254]
+                - link [ref=e257] [cursor=pointer]:
+                  - /url: "#"
+                  - img [ref=e258]
+            - generic [ref=e262]:
+              - heading "Explorer" [level=3] [ref=e263]
+              - generic [ref=e264]:
+                - link "Accueil" [ref=e265] [cursor=pointer]:
+                  - /url: "#accueil"
+                - link "L'Expérience" [ref=e266] [cursor=pointer]:
+                  - /url: "#fonctionnalites"
+                - link "Découvrir" [ref=e267] [cursor=pointer]:
+                  - /url: /search
+                - link "Offres Partenaires" [ref=e268] [cursor=pointer]:
+                  - /url: /pricing
+            - generic [ref=e269]:
+              - heading "Support" [level=3] [ref=e270]
+              - generic [ref=e271]:
+                - link "Espace Partenaire" [ref=e272] [cursor=pointer]:
+                  - /url: /auth?role=professional
+                - link "Confidentialité" [ref=e273] [cursor=pointer]:
+                  - /url: /legal
+                - generic [ref=e274]: contact@amens.fr
+          - generic [ref=e275]:
+            - generic [ref=e276]: © 2024 Amens Labs. Tous droits réservés.
+            - generic [ref=e277]:
+              - generic [ref=e278]: Paris
+              - generic [ref=e280]: Bordeaux
+              - generic [ref=e282]: Lyon
+  - generic [ref=e283]:
+    - paragraph [ref=e285]: Nous utilisons des cookies pour améliorer votre expérience et analyser le trafic. En continuant, vous acceptez notre utilisation des cookies conformement au RGPD.
+    - generic [ref=e286]:
+      - button "Accepter" [ref=e287] [cursor=pointer]
+      - button "Fermer" [ref=e288] [cursor=pointer]
+  - region "Notifications alt+T"
+  - region "Notifications (F8)":
+    - list
+  - region "Notifications alt+T"
+  - alert [ref=e289]
+```

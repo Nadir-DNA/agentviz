@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-02-20T11:39:33.042311",
+  "tests": [
+    {
+      "page": "hub.html",
+      "checks": {
+        "html_valid": true,
+        "css_loaded": true,
+        "js_no_console": true,
+        "nav_links_ok": true
+      }
+    },
+    {
+      "page": "agenda-24h.html",
+      "checks": {
+        "html_valid": true,
+        "css_loaded": true,
+        "js_no_console": true,
+        "nav_links_ok": true
+      }
+    },
+    {
+      "page": "projects-board.html",
+      "checks": {
+        "html_valid": true,
+        "css_loaded": true,
+        "js_no_console": true,
+        "nav_links_ok": true
+      }
+    },
+    {
+      "page": "village-complete.html",
+      "checks": {
+        "html_valid": true,
+        "css_loaded": true,
+        "js_no_console": true,
+        "nav_links_ok": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏠 Village des Agents</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --grass: #7bc952; --grass-dark: #5da138; --wood: #8b6f47; --wood-dark: #6d5a3a;
+            --wood-light: #c4a86e; --builder: #5eb3ff; --neo: #ff8c5a; --hunter: #a85fd6;
+            --madmen: #ffd93d; --main: #6bcf7f; --card: #fffdf5; --card-border: #d4c4a8;
+            --text: #4a4a4a; --text-light: #777;
+        }
+        
+        /* Menu Hamburger */
+        .hamburger-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #c4a86e, #8b6f47);
+            border: 4px solid #6d5a3a;
+            border-radius: 16px;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 6px 0 #6d5a3a, 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+        }
+        .hamburger-btn:hover { transform: translateY(-2px); }
+        .hamburger-btn:active { transform: translateY(4px); }
+        .hamburger-btn span {
+            width: 28px;
+            height: 4px;
+            background: #fff;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        .hamburger-btn.active span:first-child { transform: rotate(45deg) translate(6px, 6px); }
+        .hamburger-btn.active span:nth-child(2) { opacity: 0; }
+        .hamburger-btn.active span:last-child { transform: rotate(-45deg) translate(6px, -6px); }
+        
+        .nav-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            height: 100vh;
+            background: linear-gradient(180deg, #fffdf5, #f5f0e1);
+            border-right: 4px solid #d4c4a8;
+            box-shadow: 8px 0 30px rgba(0,0,0,0.2);
+            z-index: 999;
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            padding: 100px 24px 24px;
+        }
+        .nav-menu.active { transform: translateX(0); }
+        
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        .menu-overlay.active { opacity: 1; visibility: visible; }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            background: #fff;
+            border-radius: 20px;
+            border: 3px solid #d4c4a8;
+            box-shadow: 0 4px 0 #d4c4a8;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: #4a4a4a;
+        }
+        .nav-item:hover { transform: translateX(8px); border-color: #7bc952; }
+        .nav-item.active { background: #7bc952; color: #fff; border-color: #5da138; box-shadow: 0 4px 0 #5da138; }
+        .nav-item .icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: rgba(0,0,0,0.08); }
+        .nav-item.active .icon { background: rgba(255,255,255,0.25); }
+        .nav-item .text h3 { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+        .nav-item .text span { font-size: 12px; opacity: 0.7; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #b3e5fc 0%, #c8f0d8 50%, #a8e6cf 100%);
+            color: var(--text); min-height: 100vh; padding: 20px 20px 20px 100px;
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 24px 32px;
+            background: linear-gradient(165deg, #c4a86e, #a89060 50%, #8b6f47);
+            border-radius: 28px; border: 4px solid var(--wood-dark);
+            box-shadow: 0 8px 0 var(--wood-dark), 0 12px 20px rgba(0,0,0,0.15);
+            margin-bottom: 32px;
+        }
+        .title h1 { font-size: 36px; font-weight: 800; color: #fff; text-shadow: 3px 3px 0 var(--wood-dark); }
+        .title span { color: #f5f0d5; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 4px; }
+        .happiness-meter { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.25); padding: 14px 24px; border-radius: 50px; border: 2px solid rgba(255,255,255,0.3); }
+        .bar { width: 140px; height: 22px; background: rgba(0,0,0,0.25); border-radius: 12px; overflow: hidden; border: 2px solid rgba(255,255,255,0.3); }
+        .fill { height: 100%; background: repeating-linear-gradient(90deg, #7bc952 0px, #7bc952 8px, #6ab545 8px, #6ab545 16px); transition: width 0.5s; }
+        .value { font-size: 22px; font-weight: 800; color: #fff; }
+        .connection { display: flex; align-items: center; gap: 8px; padding: 10px 18px; background: #fffdf5; border-radius: 50px; border: 3px solid var(--wood); font-size: 12px; font-weight: 700; color: var(--wood-dark); }
+        .connection.connected .dot { background: #7bc952; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff8c5a; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px; max-width: 1400px; margin: 0 auto; }
+        .agent-card { background: var(--card); border-radius: 32px; padding: 32px; border: 4px solid var(--card-border); box-shadow: 0 10px 0 #c4a86e, 0 16px 30px rgba(139,111,71,0.15); position: relative; transition: transform 0.3s; }
+        .agent-card:hover { transform: translateY(-6px); }
+        .level-badge { position: absolute; top: -14px; right: -14px; width: 60px; height: 60px; background: linear-gradient(145deg, #7bc952, #5da138); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; color: #fff; border: 4px solid #fff; box-shadow: 0 6px 0 #4a8a2a; }
+        .level-badge span:first-child { font-size: 10px; opacity: 0.9; }
+        .level-badge span:last-child { font-size: 20px; line-height: 1; }
+        .agent-header { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+        .agent-avatar { width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; background: #fff; border: 4px solid; box-shadow: 0 4px 0 rgba(0,0,0,0.1); }
+        .agent-info h3 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+        .role { font-size: 12px; color: var(--text-light); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; background: rgba(0,0,0,0.05); padding: 4px 10px; border-radius: 12px; }
+        .status-badge { margin-left: auto; padding: 10px 16px; border-radius: 24px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border: 3px solid; box-shadow: 0 4px 0 rgba(0,0,0,0.1); }
+        .status-badge.working { background: #e8f5e9; color: #4caf50; border-color: #4caf50; }
+        .status-badge.idle { background: #fff3e0; color: #ff9800; border-color: #ff9800; }
+        .task-panel { background: linear-gradient(135deg, #f5f0e1, #ebe5d5); border-radius: 20px; padding: 18px 22px; margin-bottom: 20px; border: 2px dashed var(--card-border); position: relative; }
+        .task-panel::before { content: '📋'; position: absolute; top: -12px; left: 16px; background: var(--card); padding: 2px 8px; border-radius: 12px; font-size: 16px; border: 2px solid var(--card-border); }
+        .task-label { font-size: 11px; color: var(--text-light); font-weight: 700; text-transform: uppercase; margin-bottom: 8px; margin-left: 24px; }
+        .task-text { font-size: 15px; color: var(--text); font-weight: 600; margin-left: 24px; }
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .progress-label { font-size: 12px; color: var(--text-light); font-weight: 700; }
+        .progress-value { font-size: 14px; font-weight: 800; color: var(--text); }
+        .progress-bar { height: 12px; background: rgba(0,0,0,0.1); border-radius: 10px; overflow: hidden; border: 2px solid rgba(0,0,0,0.1); }
+        .progress-fill { height: 100%; border-radius: 8px; transition: width 0.5s; }
+        .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--card-border); }
+        .badge { background: linear-gradient(145deg, #fff, #f5f0e1); padding: 6px 14px; border-radius: 20px; font-size: 14px; border: 2px solid var(--card-border); box-shadow: 0 3px 0 var(--card-border); }
+        .events-panel { background: var(--card); border-radius: 24px; padding: 24px; margin-bottom: 32px; border: 4px solid var(--card-border); box-shadow: 0 10px 0 #c4a86e, 0 16px 30px rgba(139,111,71,0.15); }
+        .events-title { font-size: 20px; font-weight: 800; margin-bottom: 16px; color: var(--wood-dark); }
+        .event-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f5f0e1; border-radius: 16px; margin-bottom: 8px; font-size: 14px; animation: slide-in 0.3s ease; }
+        @keyframes slide-in { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .footer { text-align: center; padding: 40px; font-size: 24px; }
+        .footer-text { font-size: 14px; color: var(--text-light); margin-top: 12px; font-weight: 600; }
+
+        /* Animations */
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.2); } }
+        .working-anim { animation: bounce 1s infinite; }
+
+        @media (max-width: 900px) {
+            .header { flex-direction: column; gap: 20px; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+  <link rel="stylesheet" href="responsive-fixes.css">
+</head>
+<body style="padding-left:100px">
+    <!-- Hamburger Menu -->
+    <button class="hamburger-btn" onclick="toggleMenu()" style="position:fixed;top:20px;left:20px;z-index:1000;width:60px;height:60px;background:linear-gradient(145deg,#c4a86e,#8b6f47);border:4px solid #6d5a3a;border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 #6d5a3a,0 10px 20px rgba(0,0,0,0.2)">
+        <span style="width:28px;height:4px;background:#fff;border-radius:2px"></span>
+        <span style="width:28px;height:4px;background:#fff;border-radius:2px"></span>
+        <span style="width:28px;height:4px;background:#fff;border-radius:2px"></span>
+    </button>
+    
+    <div class="menu-overlay" onclick="toggleMenu()" style="position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:998;opacity:0;visibility:hidden"></div>
+    
+    <nav class="nav-menu" style="position:fixed;top:0;left:0;width:320px;height:100vh;background:linear-gradient(180deg,#fffdf5,#f5f0e1);border-right:4px solid #d4c4a8;box-shadow:8px 0 30px rgba(0,0,0,0.2);z-index:999;transform:translateX(-100%);transition:transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);padding:100px 24px 24px">
+        <div style="font-size:24px;font-weight:800;color:#6d5a3a;margin-bottom:8px">🏠 AgentViz</div>
+        <div style="font-size:13px;color:#777;margin-bottom:32px;font-weight:600">Votre village d'agents</div>
+        
+        <a href="hub.html" style="display:flex;align-items:center;gap:16px;padding:18px 20px;margin-bottom:12px;background:#fff;border-radius:20px;border:3px solid #d4c4a8;box-shadow:0 4px 0 #d4c4a8;text-decoration:none;color:#4a4a4a;transition:all 0.2s" onmouseover="this.style.borderColor='#7bc952'" onmouseout="this.style.borderColor='#d4c4a8'">
+            <div style="width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,0.08)">🏠</div>
+            <div><div style="font-size:16px;font-weight:700;margin-bottom:2px">Village</div><div style="font-size:12px;opacity:0.7">Agents en temps réel</div></div>
+        </a>
+        
+        <a href="projects-board.html" style="display:flex;align-items:center;gap:16px;padding:18px 20px;margin-bottom:12px;background:#fff;border-radius:20px;border:3px solid #d4c4a8;box-shadow:0 4px 0 #d4c4a8;text-decoration:none;color:#4a4a4a;transition:all 0.2s" onmouseover="this.style.borderColor='#7bc952'" onmouseout="this.style.borderColor='#d4c4a8'">
+            <div style="width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,0.08)">🎯</div>
+            <div><div style="font-size:16px;font-weight:700;margin-bottom:2px">Projets</div><div style="font-size:12px;opacity:0.7">Gestion des tâches</div></div>
+        </a>
+        
+        <a href="agenda-24h.html" style="display:flex;align-items:center;gap:16px;padding:18px 20px;margin-bottom:12px;background:#fff;border-radius:20px;border:3px solid #d4c4a8;box-shadow:0 4px 0 #d4c4a8;text-decoration:none;color:#4a4a4a;transition:all 0.2s" onmouseover="this.style.borderColor='#7bc952'" onmouseout="this.style.borderColor='#d4c4a8'">
+            <div style="width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,0.08)">📅</div>
+            <div><div style="font-size:16px;font-weight:700;margin-bottom:2px">Agenda</div><div style="font-size:12px;opacity:0.7">Planning 24h</div></div>
+        </a>
+        
+        <a href="village-complete.html" style="display:flex;align-items:center;gap:16px;padding:18px 20px;margin-bottom:12px;background:#7bc952;color:#fff;border-radius:20px;border:3px solid #5da138;box-shadow:0 4px 0 #5da138;text-decoration:none;transition:all 0.2s">
+            <div style="width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,0.25)">📊</div>
+            <div><div style="font-size:16px;font-weight:700;margin-bottom:2px">Dashboard</div><div style="font-size:12px;opacity:0.7">Vue détaillée</div></div>
+        </a>
+        
+        <a href="mission-control.html" class="nav-item" style="display:flex;align-items:center;gap:16px;padding:18px 20px;margin-bottom:12px;background:linear-gradient(135deg,#1a1a2e, #16213e);color:#fff;border-radius:20px;border:3px solid #0f3460;box-shadow:0 4px 0 #0f3460;text-decoration:none;transition:all 0.2s">
+            <div style="width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,0.25)">🚀</div>
+            <div><div style="font-size:16px;font-weight:700;margin-bottom:2px">Mission Control</div><div style="font-size:12px;opacity:0.7">Monitoring temps réel</div></div>
+        </a>
+    </nav>
+
+    <header class="header">
+        <div class="title">
+            <h1>🏠 Village des Agents</h1>
+            <span>Bureau de Coordination</span>
+        </div>
+        <div class="happiness-meter">
+            <span>✨ Bonheur</span>
+            <div class="bar"><div class="fill" id="happinessBar"></div></div>
+            <span class="value" id="happinessValue">75%</span>
+        </div>
+    </header>
+
+    <div id="eventsPanel" style="display:none;"></div>
+
+    <main class="grid" id="agentsGrid"></main>
+
+    <footer class="footer">
+        <div>🌸 🌳 🏠 🌳 🌸</div>
+        <div class="footer-text">AgentViz Village v3.0 • Connecté</div>
+    </footer>
+
+    <script>
+        const agents = [
+            { id: 'builder', name: 'Builder', icon: '👷', role: 'Senior Full-Stack Dev', color: '#5eb3ff', state: 'working', current_task: 'Construction du Dashboard', level: 5, xp: 450, total_xp: 2450, badges: ['🏗️ Architecte', '🐛 Bug Hunter'], task_progress: 45 },
+            { id: 'neo', name: 'Neo', icon: '🛠️', role: 'Backend & Infra', color: '#ff8c5a', state: 'working', current_task: 'Configuration API Gateway', level: 4, xp: 320, total_xp: 1920, badges: ['🗄️ DB Master'], task_progress: 72 },
+            { id: 'hunter', name: 'Hunter', icon: '🎯', role: 'Go-to-Market', color: '#a85fd6', state: 'idle', current_task: 'Veille concurrentielle', level: 3, xp: 180, total_xp: 1180, badges: ['💎 Lead Gen'], task_progress: 0 },
+            { id: 'madmen', name: 'Madmen', icon: '📢', role: 'Marketing & Com', color: '#ffd93d', state: 'working', current_task: 'Campagne LinkedIn', level: 4, xp: 380, total_xp: 1680, badges: ['🎨 Designer', '📱 Social Pro'], task_progress: 28 },
+            { id: 'main', name: 'Manager', icon: '🔮', role: 'Orchestration', color: '#6bcf7f', state: 'working', current_task: 'Coordination équipes', level: 6, xp: 520, total_xp: 3520, badges: ['👑 Leader', '🤝 Diplomate', '⚡ Speedrunner'], task_progress: 60 }
+        ];
+
+        const XP_THRESHOLDS = [0, 100, 300, 600, 1000, 1500, 2100, 2800, 3600, 4500];
+        
+        function getLevel(totalXp) {
+            for (let i = 0; i < XP_THRESHOLDS.length; i++) {
+                if (totalXp < XP_THRESHOLDS[i]) return Math.max(1, i);
+            }
+            return XP_THRESHOLDS.length;
+        }
+
+        function calculateHappiness() {
+            const working = agents.filter(a => a.state === 'working').length;
+            return 0.4 + (working / agents.length) * 0.6;
+        }
+
+        function renderAgent(agent) {
+            const isWorking = agent.state === 'working';
+            const currentLevelXp = XP_THRESHOLDS[agent.level - 1] || 0;
+            const nextLevelXp = XP_THRESHOLDS[agent.level] || currentLevelXp + 500;
+            const xpProgress = ((agent.total_xp - currentLevelXp) / (nextLevelXp - currentLevelXp)) * 100;
+
+            return `
+                <div class="agent-card" style="border-left-color: ${agent.color}">
+                    <div class="level-badge">
+                        <span>Lv</span>
+                        <span>${agent.level}</span>
+                    </div>
+                    <div class="agent-header">
+                        <div class="agent-avatar" style="color:${agent.color}; border-color:${agent.color}">
+                            <span class="${isWorking ? 'working-anim' : ''}">${agent.icon}</span>
+                        </div>
+                        <div class="agent-info">
+                            <h3>${agent.name}</h3>
+                            <span class="role">${agent.role}</span>
+                        </div>
+                        <div class="status-badge ${agent.state}">
+                            ${isWorking ? '✨' : '💤'} ${agent.state}
+                        </div>
+                    </div>
+                    <div class="task-panel">
+                        <div class="task-label">Mission en cours</div>
+                        <div class="task-text">${agent.current_task}</div>
+                    </div>
+                    
+                    <div class="progress-header">
+                        <span class="progress-label">Progression</span>
+                        <span class="progress-value">${Math.round(agent.task_progress)}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width:${agent.task_progress}%; background: linear-gradient(90deg, ${agent.color}, ${agent.color}88)"></div>
+                    </div>
+                    
+                    <div class="progress-header" style="margin-top:12px">
+                        <span class="progress-label">Expérience (${agent.total_xp} XP)</span>
+                        <span class="progress-value">Niv. ${agent.level + 1}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width:${xpProgress}%; background: linear-gradient(90deg, #ffd93d, #ff8c5a); height:6px"></div>
+                    </div>
+                    
+                    <div class="badges">
+                        ${agent.badges.slice(-3).map(b => `<span class="badge">${b}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateUI() {
+            const happiness = calculateHappiness();
+            document.getElementById('happinessBar').style.width = `${happiness * 100}%`;
+            document.getElementById('happinessValue').textContent = `${Math.round(happiness * 100)}%`;
+            document.getElementById('agentsGrid').innerHTML = agents.map(renderAgent).join('');
+        }
+
+        // Simulation temps réel
+        const TASKS = [
+            "Debugging critique", "Code review", "Nouvelle feature", "Optimisation perf",
+            "Documentation", "Tests E2E", "Déploiement", "Veille techno",
+            "Réunion client", "Refactoring", "Analyse données", "Mise à jour libs"
+        ];
+
+        function simulate() {
+            agents.forEach(agent => {
+                if (agent.state === 'working') {
+                    agent.task_progress += Math.random() * 10 + 5;
+                    if (agent.task_progress >= 100) {
+                        agent.task_progress = 0;
+                        agent.state = 'idle';
+                        agent.current_task = 'En attente...';
+                        agent.total_xp += Math.floor(Math.random() * 50 + 50);
+                        const newLevel = getLevel(agent.total_xp);
+                        if (newLevel > agent.level) {
+                            agent.level = newLevel;
+                            agent.badges.push(`🎉 Niveau ${newLevel}`);
+                        }
+                    }
+                } else if (agent.state === 'idle' && Math.random() < 0.3) {
+                    agent.state = 'working';
+                    agent.current_task = TASKS[Math.floor(Math.random() * TASKS.length)];
+                    agent.task_progress = 0;
+                }
+            });
+            updateUI();
+        }
+
+        // Init
+        updateUI();
+        setInterval(simulate, 3000);
+    </script>
+<script>
+// Mobile padding fix
+if (window.innerWidth < 768) {
+    document.body.style.paddingLeft = '20px';
+    document.body.style.paddingTop = '80px';
+}
+window.addEventListener('resize', function() {
+    if (window.innerWidth < 768) {
+        document.body.style.paddingLeft = '20px';
+        document.body.style.paddingTop = '80px';
+    } else {
+        document.body.style.paddingLeft = '100px';
+        document.body.style.paddingTop = '20px';
+    }
+});
+</script>
+</body>
+
+<script>
+function toggleMenu() {
+    document.querySelector('.hamburger-btn').classList.toggle('active');
+    document.querySelector('.nav-menu').classList.toggle('active');
+    document.querySelector('.menu-overlay').classList.toggle('active');
+}
+</script>
+
+</html>

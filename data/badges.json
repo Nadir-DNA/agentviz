@@ -1,0 +1,50 @@
+{
+  "first_commit": {
+    "unlocked": false,
+    "unlocked_at": ""
+  },
+  "task_starter": {
+    "unlocked": false,
+    "unlocked_at": ""
+  },
+  "speedrunner": {
+    "unlocked": false,
+    "unlocked_at": ""
+  },
+  "night_owl": {
+    "unlocked": false,
+    "unlocked_at": ""
+  },
+  "early_bird": {
+    "unlocked": false,
+    "unlocked_at": ""
+  },
+  "workaholic": {
+    "unlocked": false,
+    "unlocked_at": ""
+  },
+  "veilleur": {
+    "unlocked": false,
+    "unlocked_at": ""
+  },
+  "reviewer": {
+    "unlocked": false,
+    "unlocked_at": ""
+  },
+  "multi": {
+    "unlocked": true,
+    "unlocked_at": "2026-02-19T11:43:28.705350"
+  },
+  "mentor": {
+    "unlocked": true,
+    "unlocked_at": "2026-02-19T11:43:28.705928"
+  },
+  "perfectionist": {
+    "unlocked": false,
+    "unlocked_at": ""
+  },
+  "unicorn": {
+    "unlocked": false,
+    "unlocked_at": ""
+  }
+}

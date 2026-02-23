@@ -1,0 +1,72 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: ✨
+      - generic [ref=e7]:
+        - strong [ref=e8]: "OFFRE DE LANCEMENT :"
+        - text: 3 mois offerts sur l'abonnement Pro !
+        - link "En savoir plus →" [ref=e9] [cursor=pointer]:
+          - /url: /pricing
+      - button "Fermer la bannière" [ref=e10] [cursor=pointer]:
+        - img [ref=e11]
+    - banner [ref=e14]:
+      - generic [ref=e16]:
+        - link "Amens Logo Amens" [ref=e17] [cursor=pointer]:
+          - /url: /
+          - img "Amens Logo" [ref=e19]
+          - generic [ref=e20]: Amens
+        - navigation [ref=e21]:
+          - link "Explorer" [ref=e22] [cursor=pointer]:
+            - /url: /search
+            - text: Explorer
+          - link "Tarifs" [ref=e23] [cursor=pointer]:
+            - /url: /pricing
+            - text: Tarifs
+          - link "Mon Espace" [ref=e24] [cursor=pointer]:
+            - /url: /auth?role=professional
+            - text: Mon Espace
+        - link "Connexion" [ref=e26] [cursor=pointer]:
+          - /url: /auth
+          - button "Connexion" [ref=e27]
+    - main [ref=e28]:
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - img "Amens Logo" [ref=e33]
+          - heading "Connexion" [level=1] [ref=e34]
+          - paragraph [ref=e35]: Accédez à votre espace personnel
+        - generic [ref=e36]:
+          - generic [ref=e37]:
+            - heading "Se connecter" [level=3] [ref=e38]
+            - paragraph [ref=e39]: Entrez vos identifiants pour accéder à votre compte
+          - generic [ref=e40]:
+            - generic [ref=e41]:
+              - generic [ref=e42]:
+                - text: Email
+                - generic [ref=e43]:
+                  - img [ref=e44]
+                  - textbox "Email" [ref=e47]:
+                    - /placeholder: votre@email.com
+                    - text: test.pro@amens.fr
+              - generic [ref=e48]:
+                - text: Mot de passe
+                - generic [ref=e49]:
+                  - img [ref=e50]
+                  - textbox "Mot de passe" [active] [ref=e53]:
+                    - /placeholder: ••••••••
+                    - text: TestAmens2026!
+              - button "Se connecter" [ref=e54] [cursor=pointer]
+            - button "Pas encore de compte ? Inscrivez-vous" [ref=e56] [cursor=pointer]
+  - generic [ref=e57]:
+    - paragraph [ref=e59]: Nous utilisons des cookies pour améliorer votre expérience et analyser le trafic. En continuant, vous acceptez notre utilisation des cookies conformement au RGPD.
+    - generic [ref=e60]:
+      - button "Accepter" [ref=e61] [cursor=pointer]
+      - button "Fermer" [ref=e62] [cursor=pointer]
+  - region "Notifications alt+T"
+  - region "Notifications (F8)":
+    - list
+  - region "Notifications alt+T"
+  - alert [ref=e63]
+```
