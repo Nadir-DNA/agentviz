@@ -29,14 +29,14 @@ dev:
 	@echo "Starting AgentViz development servers..."
 	@echo "Backend: http://localhost:8765"
 	@echo "Frontend: http://localhost:3000 (if available)"
-	python -m uvicorn api.main:app --host 0.0.0.0 --port 8765 --reload &
+	python3 -m uvicorn api.main:app --host 0.0.0.0 --port 8765 --reload &
 
 # Testing
 test:
 	pytest tests/ -v --cov=core --cov=api --cov-report=term-missing
 
 test-api:
-	python tests/test_api.py
+	python3 tests/test_api.py
 
 # Linting and formatting
 lint:
@@ -53,8 +53,8 @@ type-check:
 # Configuration validation
 config-check:
 	@echo "Validating JSON configuration files..."
-	@python -c "import json; json.load(open('config/agents.json'))" && echo "✓ agents.json valid"
-	@python -c "import json; json.load(open('backend/agents_status.json'))" 2>/dev/null && echo "✓ agents_status.json valid" || echo "⚠ agents_status.json not found"
+	@python3 -c "import json; json.load(open('config/agents.json'))" && echo "✓ agents.json valid"
+	@python3 -c "import json; json.load(open('backend/agents_status.json'))" 2>/dev/null && echo "✓ agents_status.json valid" || echo "⚠ agents_status.json not found"
 
 # Cleanup
 clean:
